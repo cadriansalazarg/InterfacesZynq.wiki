@@ -1,7 +1,7 @@
 **A continuación, se muestra el orden para seguir los tutoriales.**
 
 ### FPGA en PetaLinux: Diseño, imagen, aplicaciones en C, rendimiento y drivers.
-1. [Pasos para construir una imagen de tamaño mínimo](https://github.com/cadriansalazarg/Multi-FPGANeural/wiki/Pasos-para-construir-una-imagen-de-tama%C3%B1o-m%C3%ADnimo)
+1. [Pasos para construir una imagen de tamaño mínimo](https://github.com/cadriansalazarg/InterfacesZynq/wiki/Pasos-para-construir-una-imagen-de-tama%C3%B1o-m%C3%ADnimo)
 
 2. [Creación de aplicación en C, y ejecución en sistema mínimo](https://github.com/cadriansalazarg/Multi-FPGANeural/wiki/Creaci%C3%B3n-de-aplicaci%C3%B3n-en-C,-y-ejecuci%C3%B3n-en-sistema-m%C3%ADnimo)
 
