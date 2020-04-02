@@ -1,38 +1,44 @@
 # Pasos para construir una imagen de tamaño mínimo
 
-En este tutorial se explica paso a paso el proceso para crear un sistema operativo de tamaño mínimo que corra sobre una tarjeta ZedBoard. Con el tutorial, se pretende obtener un conocimiento general del uso de la herramienta Petalinux, para crear una imagen de sistema operativo, con la mínima cantidad posible de aplicaciones base.
+En este tutorial se explica paso a paso el proceso para crear un sistema operativo de tamaño mínimo que corra sobre una tarjeta ZedBoard. Con el tutorial, se pretende obtener un conocimiento general del uso de la herramienta Petalinux, para crear una imagen de sistema operativo, con la mínima cantidad posible de aplicaciones base. 
 
-1. Entrar al servidor por medio de la terminal, usando el siguiente comando
+Este tutorial supone que todo la creación de la imagen de PetaLinux se realizará siempre en el servidor, miéntras que una vez la imagen esté lista, los archivos generados se pasan a la PC local para ser copiados en la SD y posteriormente iniciar la ZedBoard con esta imagen corriendo sobre ella.
+
+## Requerimientos previos
+
+1. Verificar que PetaLinux esté instalado en el servidor y en caso de no estarlo, descárguelo e instálelo. En el tutorial que se muestra [aquí](https://www.xilinx.com/support/documentation/sw_manuals/xilinx2018_3/ug1144-petalinux-tools-reference-guide.pdf) en la página 13 se muestra como instalar PetaLinux 2018.3, la cual es la versión utilizada en este tutorial.
+
+2. En su PC de trabajo local, asegurese de tener instalado Minicom. Sino lo tiene instalado instalelo mediante el comando ```sudo apt-get install minicom```. Conecte la ZedBoard y enciendala, así su PC le asignará un puerto COM al puerto Serial UART de la ZEDBoard, una vez realizado esto inicie Minicom con ```sudo minicom``` y configure el puerto COM que la PC le asignó a la ZedBoard de la misma forma en que se describe en la página 237 del siguiente [tutorial](https://www.xilinx.com/support/documentation/sw_manuals/xilinx2018_3/ug871-vivado-high-level-synthesis-tutorial.pdf). Luego guarde la configuración y salga de Minicom. De está forma ya estará listo para usarse cuando se requiera.
+
+3. Configure las variables de ambiente de PetaLinux, para ello dirijase a la página 16 del tutorial que se muestra [aquí](https://www.xilinx.com/support/documentation/sw_manuals/xilinx2018_3/ug1144-petalinux-tools-reference-guide.pdf). 
+
+## Creación de la imagen de tamaño mínimo
+
+1. Entrar al servidor por medio de la terminal, usando el siguiente comando:
 ```bash
 ssh -X usuario@172.21.16.16
 ```
-2. Entrar en la carpeta *Documents*. Todo usuario tiene una carpeta *Documents*, que es pública, mediante el comando ```cd Documents```.
-
-3. Utilizando el comando ```ls``` , podrá observar dos carpetas que contienen los proyectos:  
-
-     a)PetaLinux_Folder  
-
-     b)Vivado_Folder  
-
-Los proyectos de PetaLinux, van en la carpeta PetaLinux_Folder. 
-
-Los proyectos de Vivado, van en la carpeta Vivado_Folder. 
-
-Dentro de cada carpeta solo puede haber un proyecto creado por usuario.
-
-4. A continuación, se indicará al programa *PetaLinux*, la ruta del archivo que contiene los datos específicos de la tarjeta, es decir, el archivo .bsp (*Board Support Package*), utilizando el siguiente código:  
+2. Cree una carpeta en caso de que no exista llamada PetaLinux_Folder en la raíz de su usuario tal con el siguiente comando:
 ```bash
-petalinux-create -t project -s /opt/Petalinux/bsp/avnet-digilent-zedboard-v2016.4-final1.bsp -n Petalinux1
+mkdir /home/usuario/PetaLinux_Folder
 ```
-5. Ejecutar en terminal ```cd Petalinux1``` para navegar a la carpeta, y ejecutar: 
+Los proyectos de PetaLinux para propositos de orden siempre estarán contenidos dentro de la carpeta PetaLinux_Folder. Además, para cada usuario, solo está permitido crear un único proyecto de PetaLinux debido al espacio en disco que este consume. Desde luego esto solo aplica para proyectos creados dentro del servidor.
+
+3. Ingrese al folder que acaba de crear mediante el comando ```cd  PetaLinux_Folder```.
+
+4. A continuación, se creará un proyecto en blanco de PetaLinux llamado Petalinux_ZedBoard y se indicará al programa *PetaLinux*, la ruta del archivo que contiene los datos específicos de la tarjeta (en este caso la ZedBoard), es decir, el archivo .bsp (*Board Support Package*), utilizando el siguiente código:  
+```bash
+petalinux-create -t project -s /opt/Petalinux/bsp/avnet-digilent-zedboard-v2018.3-final.bsp -n Petalinux_ZedBoard
+```
+5. Ejecutar en terminal ```cd Petalinux_ZedBoard``` para navegar a la carpeta, y ejecutar: 
 ```bash
 petalinux-build
 ``` 
 Generalmente, el construir la imagen con el comando anterior toma un tiempo considerable.
 
 6. Ejecutar el siguiente comando:
-```bash
-petalinux-package --boot --format BIN --fsbl images/linux/zynq_fsbl.elf --fpga images/linux/download.bit --u-boot --force
+```bash 
+petalinux-package --boot --format BIN --fsbl images/linux/zynq_fsbl.elf --fpga images/linux/system.bit --u-boot --force
 ```
 7. Utilizar el siguiente comando para navegar a la carpeta ```cd images/linux```.
 
@@ -40,7 +46,7 @@ petalinux-package --boot --format BIN --fsbl images/linux/zynq_fsbl.elf --fpga i
 ```bash
 tar -cvf files.tar image.ub BOOT.BIN system.dtb System.map.linux u-boot.bin u-boot.elf vmlinux zImage rootfs.cpio 
 ```
-9. Para copiar el archivo comprimido en su equipo, utilice el siguiente comando: 
+9. Ahora vamos a mover el archivo comprimido con los archivo del sistema operativo  dentro de este, hacia la PC local para posteriormente copiar estos en la SD Card. Para copiar el archivo comprimido en su equipo, en caso de que su PC se encuentre conectada a la red local de la Escuela de Ingeniería Electrónica, utilice el siguiente comando: 
 ```bash
 scp files.tar usuario_de_su_equipo@ip_de_su_equipo:/directorio_destino/files.tar 
 ```
@@ -51,6 +57,8 @@ scp files.tar usuario_de_su_equipo@ip_de_su_equipo:/directorio_destino/files.tar
 Imagen 1: Dirección IP local
 
 En caso de que el servidor envíe un error, rechazando su conexión, una posible solución es la instalación del paquete **ssh**, con el comando ```sudo apt-get install ssh```. Al realizarse la transferencia del archivo, se solicita la contraseña de su computadora, o en su defecto, la del usuario que está recibiendo la transferencia. A partir del siguiente paso, los comandos utilizados se ejecutan **en su computadora**, por lo que se debe abrir una nueva ventana de la terminal.
+
+En caso de que no se encuentre en la red local de la Escuela de Ingeniería Electrónica, la solución más fácil es abrir el explorador web, por ejemplo firefox mediante el comando ```firefox &``` y mediante ya sea, el correo, Dropbox, OneDrive o cualquier otro medio de almacenamiento en la nube, guardar allí el archivo files.tar y posteriormente ingresar al mismo medio en la PC local y descargarlo.
 
 10. Debe navegar a la carpeta donde se realizó la transferencia del archivo en su computador, con el comando ```cd /directorio_destino```, y descomprimir los archivos con el comando:
 ```bash
