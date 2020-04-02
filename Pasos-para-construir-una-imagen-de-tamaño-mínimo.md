@@ -10,7 +10,9 @@ Este tutorial supone que todo la creación de la imagen de PetaLinux se realizar
 
 2. En su PC de trabajo local, asegurese de tener instalado Minicom. Sino lo tiene instalado instalelo mediante el comando ```sudo apt-get install minicom```. Conecte la ZedBoard y enciendala, así su PC le asignará un puerto COM al puerto Serial UART de la ZEDBoard, una vez realizado esto inicie Minicom con ```sudo minicom``` y configure el puerto COM que la PC le asignó a la ZedBoard de la misma forma en que se describe en la página 237 del siguiente [tutorial](https://www.xilinx.com/support/documentation/sw_manuals/xilinx2018_3/ug871-vivado-high-level-synthesis-tutorial.pdf). Luego guarde la configuración y salga de Minicom. De está forma ya estará listo para usarse cuando se requiera.
 
-3. Configure las variables de ambiente de PetaLinux, para ello dirijase a la página 16 del tutorial que se muestra [aquí](https://www.xilinx.com/support/documentation/sw_manuals/xilinx2018_3/ug1144-petalinux-tools-reference-guide.pdf). 
+3. Configure las variables de ambiente de PetaLinux en el servidor, para ello dirijase a la página 16 del tutorial que se muestra [aquí](https://www.xilinx.com/support/documentation/sw_manuals/xilinx2018_3/ug1144-petalinux-tools-reference-guide.pdf). 
+
+4. Para crear las particiones en la SD de forma adecuada se recomienda instalar gparted sobre esta mediante el siguiente comando ```sudo apt-get install gparted```.
 
 ## Creación de la imagen de tamaño mínimo
 
@@ -64,6 +66,14 @@ En caso de que no se encuentre en la red local de la Escuela de Ingeniería Elec
 ```bash
 tar -xvf files.tar
 ```
+
+11. Para realizar la copia de los archivos dentro de la tarjeta SD, primero debemos darle el formato correcto a la tarjeta SD, para ello conecte la tarjeta SD a la PC y abrá gparted mediante el comando:
+```bash
+sudo gparted
+```
+
+12. Con gparted abierto, deberá crear dos particiones dentro de la memoria SD, una partición la cuál vamos a etiquetar como partición ***BOOT*** que deberá tener un tamaño de al menos 1 GB y será de tipo fat32  y a la otra partición la vamos a etiquetar como ***ROOTFS*** a la cual se le asignará el espacio respante. Se recomienda utilizar una SD card de 8GB de tamaño. Para este tutorial dado que la imagen es sumamente pequeña, como se verá en la siguiente imagen, se utilizó una SD card de 4GB.
+
 11. Realice la copia de los archivos generados después de descomprimir, a excepción del archivo **files.tar**, a la tarjeta SD, contenedora de los archivos del sistema operativo. La copia de los archivos se debe realizar en la partición ***BOOT***
 
 **Nota:** Al realizar una conexión o desconexión de la tarjeta SD en la placa *ZedBoard*, se debe ejecutar con la **tarjeta *Zedboard* apagada**, para evitar daños o datos corruptos.
