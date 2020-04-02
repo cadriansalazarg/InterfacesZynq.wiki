@@ -1,30 +1,24 @@
 # Pasos para crear una aplicación en C, y ejecutarla en el sistema previamente creado
 
-A continuación, se muestran los pasos a seguir para crear una aplicación y enlazarla al sistema operativo mínimo creado. Los pasos a seguir son:
+Este tutorial supone  los siguientes aspectos:
 
-**(Si ya se encuentra en una conexión activa con el servidor, omitir pasos desde el 1 al 3)**
+1. Ya se relizó el primer tutorial localizado [aquí](https://github.com/cadriansalazarg/InterfacesZynq/wiki/Pasos-para-construir-una-imagen-de-tama%C3%B1o-m%C3%ADnimo)
 
-1. Entrar al servidor por medio de la terminal, usando el siguiente comando
-```bash
-ssh -X usuario@172.21.16.16
-```
-2. Entrar en la carpeta *Documents*. Todo usuario tiene una carpeta *Documents*, que es pública, mediante el comando ```cd Documents```.
+2. La persona se encuentra conectada al servidor de la Escuela de Ingeniería Electrónica.
 
-3. Utilizando el comando ```ls``` , podrá observar dos carpetas que contienen los proyectos:  
+3. Ya se setearon las variables de ambiente de PetaLinux.
 
-     a)PetaLinux_Folder  
+4. Se encuentra dentro de la carpeta /home/usuario/PetaLinux_Folder/Petalinux_ZedBoard
 
-     b)Vivado_Folder  
+***Nota:*** En caso de no haber realizado alguno de los siguientes pasos, observe nuevamente el tutorial [anterior](https://github.com/cadriansalazarg/InterfacesZynq/wiki/Pasos-para-construir-una-imagen-de-tama%C3%B1o-m%C3%ADnimo).
 
-  Los proyectos de PetaLinux, van en la carpeta PetaLinux_Folder. Los proyectos de Vivado, van en la carpeta Vivado_Folder. Dentro de cada carpeta solo puede haber un proyecto creado por usuario.
+A continuación, se muestran los pasos a seguir para crear una aplicación y enlazarla al sistema operativo mínimo creado. Se partirá del proyecto desarrollado en el tutorial [anterior](https://github.com/cadriansalazarg/InterfacesZynq/wiki/Pasos-para-construir-una-imagen-de-tama%C3%B1o-m%C3%ADnimo) y se modificará, para crear una aplicación en C la cuál se empotrará en el sistema operativo, se compilará de forma cruzada y finalmente se ejecutará en la nueva imagen del sistema operativo:
 
-4. Al seguir el tutorial de la creación de un proyecto en PetaLinux, se alcanzó el límite de proyectos por usuario, por lo que se tomará provecho del proyecto creado anteriormente. Se debe navegar a la carpeta del proyecto creado, con el comando ```cd /Documents/PetaLinux_Folder/Petalinux1/```. Muy importante, el directorio Petalinux1 es un proyecto de PetaLinux, sino esta creado, deberá crear uno ```petalinux-create -t project -s <path-to-bsp>```
-
-5. Ubicado en la carpeta del proyecto anterior, se utiliza el siguiente comando, que permite crear una aplicación para el sistema: 
+1. Ubicado en la carpeta del proyecto anterior, se utiliza el siguiente comando, que permite crear una aplicación para el sistema: 
 ```bash
 petalinux-create -t apps -n helloworld --enable
 ```
-6. Después de finalizar el proceso de creación de la aplicación, utilizar el siguiente comando para ingresar al menú de configuración: 
+2. Después de finalizar el proceso de creación de la aplicación, utilizar el siguiente comando para ingresar al menú de configuración: 
 ```bash
 petalinux-config -c rootfs
 ```
@@ -34,20 +28,20 @@ Al terminar el proceso, se despliega el siguiente menú de configuración:
 
 Imagen 1: Menú de configuración
 
-7. Al ingresar a la interfaz del menú, se debe seleccionar la opción **apps** y después en la sección **helloworld** resultando en la siguiente pantalla:
+3. Al ingresar a la interfaz del menú, se debe seleccionar la opción **apps** y después en la sección **helloworld** resultando en la siguiente pantalla:
 
 ![active_app](https://github.com/cadriansalazarg/Multi-FPGANeural/raw/master/wikiimages/active_app.png)
 
 Imagen 2: Menú de activación de la aplicación
 
-8. Se debe confirmar que el asterisco (*) de habilitación esté asociado a la aplicación *helloworld* que hemos creado, y navegar hasta el botón de **Save** y confirmar las rutas específicadas por el programa para guardar las configuraciones. Al finalizar el guardado, se debe navegar a la opción **Exit**.
+4. Se debe confirmar que el asterisco (*) de habilitación esté asociado a la aplicación *helloworld* que hemos creado, y navegar hasta el botón de **Save** y confirmar las rutas específicadas por el programa para guardar las configuraciones. Al finalizar el guardado, se debe navegar a la opción **Exit**.
 
-9. Después de activar la aplicación, se debe acceder a la siguiente ruta: ```Petalinux1/project-spec/meta-user/recipes-apps/helloworld/helloworld/``` y editar el archivo llamado "*helloworld.c*", utilizando el editor de texto de su preferencia. Se adjunta el código para utilizar el editor *gedit*, en la mayoría de distribuciones Linux.
+5. Después de activar la aplicación, se debe acceder a la siguiente ruta: ```Petalinux_ZedBoard/project-spec/meta-user/recipes-apps/helloworld/files/``` y editar el archivo llamado "*helloworld.c*", utilizando el editor de texto de su preferencia. Se adjunta el código para utilizar el editor *gedit*, en la mayoría de distribuciones Linux.
 
 ```bash
 gedit helloworld.c
 ```
-10. Reemplace el código predeterminado en el archivo abierto, por el siguiente código:
+6. Reemplace el código predeterminado en el archivo abierto, por el siguiente código:
 
 ```C
 #include <stdio.h>
@@ -62,7 +56,7 @@ int main(int argc,char **argv)
 	return 0;
 }
 ```
-11. Después de guardar la modificación anterior, en la misma ruta, abra el archivo Makefile, con el código:
+7. Después de guardar la modificación anterior, en la misma ruta, abra el archivo Makefile, con el código:
 
 ```bash
 gedit Makefile
@@ -88,37 +82,66 @@ $(APP): $(APP_OBJS)
 
 **A partir del siguiente paso, se realiza la construcción de la imagen, como en el tutorial de la creación del sistema mínimo**
 
-12. Ejecutar en terminal ```cd /Documents/PetaLinux_Folder/Petalinux1``` para navegar a la carpeta, y ejecutar dentro de la carpeta ```petalinux-build```. Generalmente, el construir la imagen con el comando anterior toma un tiempo considerable.
-
-13. Ejecutar el siguiente comando:
+8. Dirijase nuevamente a la ruta base del proyecto con el comando:
 ```bash
-petalinux-package --boot --format BIN --fsbl images/linux/zynq\_fsbl.elf --fpga images/linux/download.bit --u-boot --force
-```
-14. Utilizar el siguiente comando para navegar a la carpeta ```cd images/linux```.
+cd /Documents/PetaLinux_Folder/Petalinux_ZedBoard
+``` 
 
-15. Comprimir los archivos de la imagen del sistema operativo con el siguiente comando:
+9. Para iniciar la construcción primero se ejecuta el siguiente comando, el cual construirá la aplicación y la instará en el filesystem del sistema objetivo, en este caso la ZedBoard.
+```bash
+petalinux-build -c helloworld
+```
+
+10. Posteriormente ejecute el siguiente comando, se reconstruirá la imagen booteable del sistema y actualizará la imagen del sistema objetivo.
+```bash
+petalinux-build -c rootfs
+```
+
+***Nota:*** El paso 9 y 10 pueden reemplazarse ambos, mediante la ejecución del siguiente comando, el cual realiza automáticamente ambos pasos. Aplicando éste, no es necesario ejecutar los comandos del paso 9 y 10.
+```bash
+petalinux-build 
+```
+
+11. Ejecutar el siguiente comando:
+```bash
+petalinux-package --boot --format BIN --fsbl images/linux/zynq\_fsbl.elf --fpga images/linux/system.bit --u-boot --force
+```
+12. Utilizar el siguiente comando para navegar a la carpeta ```cd images/linux```.
+
+13. Comprimir los archivos de la imagen del sistema operativo con el siguiente comando:
 ```bash
 tar -cvf files.tar image.ub BOOT.BIN system.dtb System.map.linux u-boot.bin u-boot.elf vmlinux zImage rootfs.cpio 
 ```
-16. Para copiar el archivo comprimido en su equipo, utilice el siguiente comando: 
+14. Ahora vamos a mover el archivo comprimido con los archivo del sistema operativo  dentro de este, hacia la PC local para posteriormente copiar estos en la SD Card. Para copiar el archivo comprimido en su equipo, en caso de que su PC se encuentre conectada a la red local de la Escuela de Ingeniería Electrónica, utilice el siguiente comando: 
 ```bash
 scp files.tar usuario_de_su_equipo@ip_de_su_equipo:/directorio_destino/files.tar 
 ```
 **Nota:** Si desconoce su ip, puede utilizar el comando ```ifconfig```, y su IP estará ubicada en el sector resaltado en la siguiente imagen: 
 
-![Ifconfig](https://github.com/cadriansalazarg/Multi-FPGANeural/raw/master/wikiimages/ifconfig.png)
+![Ifconfig](https://github.com/cadriansalazarg/InterfacesZynq/raw/master/wikiimages/ifconfig.png)
 
-Imagen 3: Dirección IP local
+Imagen 1: Dirección IP local
 
 En caso de que el servidor envíe un error, rechazando su conexión, una posible solución es la instalación del paquete **ssh**, con el comando ```sudo apt-get install ssh```. Al realizarse la transferencia del archivo, se solicita la contraseña de su computadora, o en su defecto, la del usuario que está recibiendo la transferencia. A partir del siguiente paso, los comandos utilizados se ejecutan **en su computadora**, por lo que se debe abrir una nueva ventana de la terminal.
 
-17. Debe navegar a la carpeta donde se realizó la transferencia del archivo en su computador, con el comando ```cd /directorio\_destino```, y descomprimir los archivos con el comando:
+En caso de que no se encuentre en la red local de la Escuela de Ingeniería Electrónica, la solución más fácil es abrir el explorador web, por ejemplo firefox mediante el comando ```firefox &``` y mediante ya sea, el correo, Dropbox, OneDrive o cualquier otro medio de almacenamiento en la nube, guardar allí el archivo files.tar y posteriormente ingresar al mismo medio en la PC local y descargarlo.
+
+15. Debe navegar a la carpeta donde se realizó la transferencia del archivo en su computador, con el comando ```cd /directorio_destino```, y descomprimir los archivos con el comando:
 ```bash
 tar -xvf files.tar
 ```
-18. Realice la copia de los archivos generados después de descomprimir, a excepción del archivo **files.tar**, a la tarjeta SD contenedora de los archivos del sistema operativo. Los archivos deberán copiarse en la partición de BOOT. 
 
-**Nota:** Al realizar una conexión o desconexión de la tarjeta SD en la placa *ZedBoard*, se debe realizar con la **tarjeta *Zedboard* apagada**, para evitar daños o datos corruptos.
+16. Para realizar la copia de los archivos dentro de la tarjeta SD, primero debemos darle el formato correcto a la tarjeta SD, para ello conecte la tarjeta SD a la PC y abrá gparted mediante el comando:
+```bash
+sudo gparted
+```
+
+17. Con gparted abierto, deberá crear dos particiones dentro de la memoria SD, una partición la cuál vamos a etiquetar como partición ***BOOT*** que deberá tener un tamaño de al menos 1 GB y será de tipo fat32  y a la otra partición la vamos a etiquetar como ***ROOTFS*** a la cual se le asignará el espacio respante y tendrá un formato de ext4. Se recomienda utilizar una SD card de 8GB de tamaño. Para este tutorial dado que la imagen es sumamente pequeña, como se verá en la siguiente imagen, se utilizó una SD card de 4GB. En esta se muestra una captura de pantalla de gparted con ambas particiones creadas en su formato y tamaño adecuado.
+![Imagen de gparted donde se muestra como confirar ambas particiones](https://github.com/cadriansalazarg/InterfacesZynq/raw/master/wikiimages/gparted.png)
+
+18. Realice la copia de los archivos generados después de descomprimir, a excepción del archivo **files.tar**, a la tarjeta SD, contenedora de los archivos del sistema operativo. La copia de los archivos se debe realizar en la partición ***BOOT***. Puede hacerlo realizando un simple copiar y pegar hacia la particiónde ***BOOT***.
+
+**Nota:** Al realizar una conexión o desconexión de la tarjeta SD en la placa *ZedBoard*, se debe ejecutar con la **tarjeta *Zedboard* apagada**, para evitar daños o datos corruptos.
 
 19. Instalar el paquete minicom, con el comando ```sudo apt-get install minicom```.
 
@@ -126,31 +149,25 @@ tar -xvf files.tar
 
 21. Revisar los resultados de las recientes conexiones a su computadora, utilizando el comando ```dmesg```, y verificar el puerto serial asignado a la tarjeta, obteniendo resultados similares a la siguiente imagen:
 
-![Puerto](https://github.com/cadriansalazarg/Multi-FPGANeural/raw/master/wikiimages/Puerto.png)
+![Puerto](https://github.com/cadriansalazarg/InterfacesZynq/raw/master/wikiimages/Puerto.png)
 
-Imagen 4: Puerto serial asignado a la *ZedBoard*
+Imagen 2: Puerto serial asignado a *ZedBoard*
 
 22. Utilizar el comando ```sudo minicom -s```.
 
-23.Ingresar en el menú del *minicom*, a la pestaña **Serial port setup**, y modificar el puerto, utilizando la letra *A* en el menú. Se debe modificar el puerto de conexión, utilizando la ruta ```/dev/puerto\_de\_tarjeta```. A continuación, se muestra una imagen del menú inicial de *minicom*. Debera adicionalmente cambiar sin control de flujo de hardware y software, es decir cambiarlo a No.
+23.Ingresar en el menú del *minicom*, a la pestaña **Serial port setup**, y modificar el puerto, utilizando la letra *A* en el menú. Se debe modificar el puerto de conexión, utilizando la ruta ```/dev/puerto_de_tarjeta```. Así mismo asegurese de configurar el puerto serial de la misma forma como se muestra en la página 237 del siguiente [tutorial](https://www.xilinx.com/support/documentation/sw_manuals/xilinx2018_3/ug871-vivado-high-level-synthesis-tutorial.pdf). A continuación, se muestra una imagen del menú inicial de *minicom*
 
-![minicom]( https://github.com/cadriansalazarg/Multi-FPGANeural/raw/master/wikiimages/menu_minicom.png)
+![minicom]( https://github.com/cadriansalazarg/InterfacesZynq/raw/master/wikiimages/menu_minicom.png)
 
-Imagen 5: Menú inicial de minicom
+Imagen 3: Menú inicial de minicom
 
 24. Presionar **Enter** para volver al menú principal, y seleccionar la opción en el menú **Exit**. 
 
-25. A continuación, se presenta un mensaje, y al presionar **Enter** aparece un usuario llamado *Zynq*. Bajo el usuario, se ejecuta el comando ```boot```, y se utilizan las siguientes credenciales de inicio de sesión: 
+25. Una vez el puerto este listo, reinicie la ZedBoard y al finalizar podrá observar el siguiente mensaje que indica el sistema operativo inició correctamente:
+![First Boot Petalinux on ZedBoard]( https://github.com/cadriansalazarg/InterfacesZynq/raw/master/wikiimages/First_Boot_PetaLinux.png)
+
+26. A continuación, se le solicitará un usuario y una contraseña, introduzca como usuario y contraseña lo siguiente.
   **Usuario**: root
   **Contraseña**: root
 
 Al realizar el procedimiento anterior, se despliega el *prompt* asignado al sistema operativo que hemos creado, dando por finalizada la creación de una imagen de tamaño mínimo.
-
-26. Ejecutar el siguiente comando: ```helloworld```. Si el procedimiento fue correcto, se desplegará un mensaje con el resultado de la operación ejecutada por el programa, el cual es: 31,622776.
-
-
-
-
-
-
-
