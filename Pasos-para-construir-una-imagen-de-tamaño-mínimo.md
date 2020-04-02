@@ -103,7 +103,10 @@ Imagen 3: Menú inicial de minicom
 
 19. Presionar **Enter** para volver al menú principal, y seleccionar la opción en el menú **Exit**. 
 
-20. A continuación, se presenta un mensaje, y al presionar **Enter** aparece un usuario llamado *Zynq*. Bajo el usuario, se ejecuta el comando ```boot```, y se utilizan las siguientes credenciales de inicio de sesión: 
+20. Una vez el puerto este listo, reinicie la ZedBoard y al finalizar podrá observar el siguiente mensaje que indica el sistema operativo inició correctamente:
+![First Boot Petalinux on ZedBoard]( https://github.com/cadriansalazarg/InterfacesZynq/raw/master/wikiimages/First_Boot_PetaLinux.png)
+
+21. A continuación, se le solicitará un usuario y una contraseña, introduzca como usuario y contraseña lo siguiente.
   **Usuario**: root
   **Contraseña**: root
 
