@@ -52,6 +52,7 @@ int main(int argc,char **argv)
 	float base=10;
 	float answ=sqrt(pow(base,index));
 	printf("answer: %f\n",answ);
+        printf("Hello World!\n");
 
 	return 0;
 }
