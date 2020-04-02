@@ -8,18 +8,19 @@ Este tutorial supone que todo la creación de la imagen de PetaLinux se realizar
 
 1. Verificar que PetaLinux esté instalado en el servidor y en caso de no estarlo, descárguelo e instálelo. En el tutorial que se muestra [aquí](https://www.xilinx.com/support/documentation/sw_manuals/xilinx2018_3/ug1144-petalinux-tools-reference-guide.pdf) en la página 13 se muestra como instalar PetaLinux 2018.3, la cual es la versión utilizada en este tutorial.
 
-2. En su PC de trabajo local, asegurese de tener instalado Minicom. Sino lo tiene instalado instalelo mediante el comando ```sudo apt-get install minicom```. Conecte la ZedBoard y enciendala, así su PC le asignará un puerto COM al puerto Serial UART de la ZEDBoard, una vez realizado esto inicie Minicom con ```sudo minicom``` y configure el puerto COM que la PC le asignó a la ZedBoard de la misma forma en que se describe en la página 237 del siguiente [tutorial](https://www.xilinx.com/support/documentation/sw_manuals/xilinx2018_3/ug871-vivado-high-level-synthesis-tutorial.pdf). Luego guarde la configuración y salga de Minicom. De está forma ya estará listo para usarse cuando se requiera.
+2. Configure las variables de ambiente de PetaLinux en el servidor, para ello dirijase a la página 16 del tutorial que se muestra [aquí](https://www.xilinx.com/support/documentation/sw_manuals/xilinx2018_3/ug1144-petalinux-tools-reference-guide.pdf). 
 
-3. Configure las variables de ambiente de PetaLinux en el servidor, para ello dirijase a la página 16 del tutorial que se muestra [aquí](https://www.xilinx.com/support/documentation/sw_manuals/xilinx2018_3/ug1144-petalinux-tools-reference-guide.pdf). 
+3. Para crear las particiones en la SD de forma adecuada se recomienda instalar gparted sobre esta mediante el siguiente comando ```sudo apt-get install gparted```.
 
-4. Para crear las particiones en la SD de forma adecuada se recomienda instalar gparted sobre esta mediante el siguiente comando ```sudo apt-get install gparted```.
 
 ## Creación de la imagen de tamaño mínimo
+
 
 1. Entrar al servidor por medio de la terminal, usando el siguiente comando:
 ```bash
 ssh -X usuario@172.21.16.16
 ```
+
 2. Cree una carpeta en caso de que no exista llamada PetaLinux_Folder en la raíz de su usuario tal con el siguiente comando:
 ```bash
 mkdir /home/usuario/PetaLinux_Folder
@@ -32,6 +33,7 @@ Los proyectos de PetaLinux para propositos de orden siempre estarán contenidos 
 ```bash
 petalinux-create -t project -s /opt/Petalinux/bsp/avnet-digilent-zedboard-v2018.3-final.bsp -n Petalinux_ZedBoard
 ```
+
 5. Ejecutar en terminal ```cd Petalinux_ZedBoard``` para navegar a la carpeta, y ejecutar: 
 ```bash
 petalinux-build
@@ -42,19 +44,21 @@ Generalmente, el construir la imagen con el comando anterior toma un tiempo cons
 ```bash 
 petalinux-package --boot --format BIN --fsbl images/linux/zynq_fsbl.elf --fpga images/linux/system.bit --u-boot --force
 ```
+
 7. Utilizar el siguiente comando para navegar a la carpeta ```cd images/linux```.
 
 8. Comprimir los archivos de la imagen del sistema operativo con el siguiente comando:
 ```bash
 tar -cvf files.tar image.ub BOOT.BIN system.dtb System.map.linux u-boot.bin u-boot.elf vmlinux zImage rootfs.cpio 
 ```
+
 9. Ahora vamos a mover el archivo comprimido con los archivo del sistema operativo  dentro de este, hacia la PC local para posteriormente copiar estos en la SD Card. Para copiar el archivo comprimido en su equipo, en caso de que su PC se encuentre conectada a la red local de la Escuela de Ingeniería Electrónica, utilice el siguiente comando: 
 ```bash
 scp files.tar usuario_de_su_equipo@ip_de_su_equipo:/directorio_destino/files.tar 
 ```
 **Nota:** Si desconoce su ip, puede utilizar el comando ```ifconfig```, y su IP estará ubicada en el sector resaltado en la siguiente imagen: 
 
-![Ifconfig](https://github.com/cadriansalazarg/Multi-FPGANeural/raw/master/wikiimages/ifconfig.png)
+![Ifconfig](https://github.com/cadriansalazarg/InterfacesZynq/raw/master/wikiimages/ifconfig.png)
 
 Imagen 1: Dirección IP local
 
@@ -72,33 +76,34 @@ tar -xvf files.tar
 sudo gparted
 ```
 
-12. Con gparted abierto, deberá crear dos particiones dentro de la memoria SD, una partición la cuál vamos a etiquetar como partición ***BOOT*** que deberá tener un tamaño de al menos 1 GB y será de tipo fat32  y a la otra partición la vamos a etiquetar como ***ROOTFS*** a la cual se le asignará el espacio respante. Se recomienda utilizar una SD card de 8GB de tamaño. Para este tutorial dado que la imagen es sumamente pequeña, como se verá en la siguiente imagen, se utilizó una SD card de 4GB.
+12. Con gparted abierto, deberá crear dos particiones dentro de la memoria SD, una partición la cuál vamos a etiquetar como partición ***BOOT*** que deberá tener un tamaño de al menos 1 GB y será de tipo fat32  y a la otra partición la vamos a etiquetar como ***ROOTFS*** a la cual se le asignará el espacio respante y tendrá un formato de ext4. Se recomienda utilizar una SD card de 8GB de tamaño. Para este tutorial dado que la imagen es sumamente pequeña, como se verá en la siguiente imagen, se utilizó una SD card de 4GB. En esta se muestra una captura de pantalla de gparted con ambas particiones creadas en su formato y tamaño adecuado.
+![Imagen de gparted donde se muestra como confirar ambas particiones](https://github.com/cadriansalazarg/InterfacesZynq/raw/master/wikiimages/gparted.png)
 
-11. Realice la copia de los archivos generados después de descomprimir, a excepción del archivo **files.tar**, a la tarjeta SD, contenedora de los archivos del sistema operativo. La copia de los archivos se debe realizar en la partición ***BOOT***
+13. Realice la copia de los archivos generados después de descomprimir, a excepción del archivo **files.tar**, a la tarjeta SD, contenedora de los archivos del sistema operativo. La copia de los archivos se debe realizar en la partición ***BOOT***. Puede hacerlo realizando un simple copiar y pegar hacia la particiónde ***BOOT***.
 
 **Nota:** Al realizar una conexión o desconexión de la tarjeta SD en la placa *ZedBoard*, se debe ejecutar con la **tarjeta *Zedboard* apagada**, para evitar daños o datos corruptos.
 
-12. Instalar el paquete minicom, con el comando ```sudo apt-get install minicom```.
+14. Instalar el paquete minicom, con el comando ```sudo apt-get install minicom```.
 
-13.Conectar la tarjeta SD después de la transferencia a la *ZedBoard*, encender la tarjeta, y conectarla en el puerto USB de su computador, utilizando el puerto **UART** de la tarjeta.
+15.Conectar la tarjeta SD después de la transferencia a la *ZedBoard*, encender la tarjeta, y conectarla en el puerto USB de su computador, utilizando el puerto **UART** de la tarjeta.
 
-14. Revisar los resultados de las recientes conexiones a su computadora, utilizando el comando ```dmesg```, y verificar el puerto serial asignado a la tarjeta, obteniendo resultados similares a la siguiente imagen:
+16. Revisar los resultados de las recientes conexiones a su computadora, utilizando el comando ```dmesg```, y verificar el puerto serial asignado a la tarjeta, obteniendo resultados similares a la siguiente imagen:
 
-![Puerto](https://github.com/cadriansalazarg/Multi-FPGANeural/raw/master/wikiimages/Puerto.png)
+![Puerto](https://github.com/cadriansalazarg/InterfacesZynq/raw/master/wikiimages/Puerto.png)
 
 Imagen 2: Puerto serial asignado a *ZedBoard*
 
-15. Utilizar el comando ```sudo minicom -s```.
+17. Utilizar el comando ```sudo minicom -s```.
 
-16.Ingresar en el menú del *minicom*, a la pestaña **Serial port setup**, y modificar el puerto, utilizando la letra *A* en el menú. Se debe modificar el puerto de conexión, utilizando la ruta ```/dev/puerto_de_tarjeta```. A continuación, se muestra una imagen del menú inicial de *minicom*
+18.Ingresar en el menú del *minicom*, a la pestaña **Serial port setup**, y modificar el puerto, utilizando la letra *A* en el menú. Se debe modificar el puerto de conexión, utilizando la ruta ```/dev/puerto_de_tarjeta```. Así mismo asegurese de configurar el puerto serial de la misma forma como se muestra en la página 237 del siguiente [tutorial](https://www.xilinx.com/support/documentation/sw_manuals/xilinx2018_3/ug871-vivado-high-level-synthesis-tutorial.pdf). A continuación, se muestra una imagen del menú inicial de *minicom*
 
-![minicom]( https://github.com/cadriansalazarg/Multi-FPGANeural/raw/master/wikiimages/menu_minicom.png)
+![minicom]( https://github.com/cadriansalazarg/InterfacesZynq/raw/master/wikiimages/menu_minicom.png)
 
 Imagen 3: Menú inicial de minicom
 
-17. Presionar **Enter** para volver al menú principal, y seleccionar la opción en el menú **Exit**. 
+19. Presionar **Enter** para volver al menú principal, y seleccionar la opción en el menú **Exit**. 
 
-18. A continuación, se presenta un mensaje, y al presionar **Enter** aparece un usuario llamado *Zynq*. Bajo el usuario, se ejecuta el comando ```boot```, y se utilizan las siguientes credenciales de inicio de sesión: 
+20. A continuación, se presenta un mensaje, y al presionar **Enter** aparece un usuario llamado *Zynq*. Bajo el usuario, se ejecuta el comando ```boot```, y se utilizan las siguientes credenciales de inicio de sesión: 
   **Usuario**: root
   **Contraseña**: root
 
