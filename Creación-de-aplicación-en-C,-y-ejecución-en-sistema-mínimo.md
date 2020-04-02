@@ -24,13 +24,13 @@ petalinux-config -c rootfs
 ```
 Al terminar el proceso, se despliega el siguiente menú de configuración:  
 
-![Rootfs](https://github.com/cadriansalazarg/Multi-FPGANeural/raw/master/wikiimages/menu_rootfs.png)  
+![Rootfs](https://github.com/cadriansalazarg/InterfacesZynq/raw/master/wikiimages/menu_rootfs.png)  
 
 Imagen 1: Menú de configuración
 
 3. Al ingresar a la interfaz del menú, se debe seleccionar la opción **apps** y después en la sección **helloworld** resultando en la siguiente pantalla:
 
-![active_app](https://github.com/cadriansalazarg/Multi-FPGANeural/raw/master/wikiimages/active_app.png)
+![active_app](https://github.com/cadriansalazarg/InterfacesZynq/raw/master/wikiimages/active_app.png)
 
 Imagen 2: Menú de activación de la aplicación
 
@@ -171,3 +171,7 @@ Imagen 3: Menú inicial de minicom
   **Contraseña**: root
 
 Al realizar el procedimiento anterior, se despliega el *prompt* asignado al sistema operativo que hemos creado, dando por finalizada la creación de una imagen de tamaño mínimo.
+
+27. Ejecutar el siguiente comando: ```helloworld```. Si el procedimiento fue correcto, se desplegará un mensaje con el resultado de la operación ejecutada por el programa, el cual es: 31,622776, como se muestra en la figura.
+![First Boot Petalinux on ZedBoard]( https://github.com/cadriansalazarg/InterfacesZynq/raw/master/wikiimages/PrimerAppPetalinux.png)
+
