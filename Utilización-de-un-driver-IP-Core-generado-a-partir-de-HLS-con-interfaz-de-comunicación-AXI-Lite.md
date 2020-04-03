@@ -1,7 +1,40 @@
+## Descripción
 
-## Creando el IP Core de la forma tradicional
+Este tutorial es una continuación del proyecto descrito en la carpeta Sumador_AXI_Lite contenido dentro de este repositorio en el siguiente [enlace](https://github.com/cadriansalazarg/InterfacesZynq/tree/master/Sumador_AXI_Lite). En esa carpeta se ilustraba la creación de un IP Core personalizado donde la interfaz de comunicación entre el IP y el Zynq se realizaba utilizando AXI Lite, además, se incorporaba un módulo llamado AXI Timer para realizar la medición del tiempo en las transacciones. En ese proyecto, se manejaba todo el sistema desde Vivado SDK por lo que, en esta wiki, se parte del mismo proyecto, el cual se recomienda fuertemente haberlo realizado con anterioridad, pero ahora el software se controlará desde una aplicación que corre sobre PetaLinux.
 
-Para crear el IP Core (llamado "adder"), recurriremos a usar el Vivado HLS para implementar nuestro hardware mediante síntesis de alto nivel. Para ello, crearemos una función que reciba dos arreglos (A y B) de tipo _Float_. Asimismo, para la salida, se usará un arreglo (denominado Q).
+
+Con relación al IP Core personalizado elaborado solo a manera de repaso, ya que toda la información disponible se encuentra [aquí](https://github.com/cadriansalazarg/InterfacesZynq/tree/master/Sumador_AXI_Lite), este consiste de una sumador de dos arreglos de entrada y finalmente todo se retorna igualmente por otro arreglo. Adicionalmente  se hace el loopback de un elemento de tipo entero. A continuación se muestra un pseudocódigo de algoritmo implementado.
+
+Un pseudocódigo de la función del HLS se muestra aquí:
+```C
+void adder(float A[SIZE],float B[SIZE],float Q[SIZE],int DataInput,int *DataOutput){
+	for(int i = 0; i < SIZE; i++)
+		Q[i] = A[i] + B[i];
+	*DataOutput = DataInput;
+}
+
+
+
+Finalmente, se muestra una figura que ilustra desde una perspectiva de alto nivel el diagrama modular del sistema.
+
+![Sumador personalizado generado en HLS donde todas las interfaces son generadas con AXI4-Lite, de esta forma se realiza la comunicación con el Zynq](https://raw.githubusercontent.com/cadriansalazarg/InterfacesZynq/master/Sumador_AXI_Lite/imagen/Sumador_AXI_4Lite.png)
+
+
+## Requisitos previos:
+
+1. Ya se relizó el primer tutorial localizado [aquí](https://github.com/cadriansalazarg/InterfacesZynq/wiki/Pasos-para-construir-una-imagen-de-tama%C3%B1o-m%C3%ADnimo)
+
+2. Ya se realizó el segundo tutorial localizado [aquí](https://github.com/cadriansalazarg/InterfacesZynq/wiki/Creaci%C3%B3n-de-aplicaci%C3%B3n-en-C,-y-ejecuci%C3%B3n-en-sistema-m%C3%ADnimo)
+
+2. La persona se encuentra conectada al servidor de la Escuela de Ingeniería Electrónica.
+
+3. Se realizó *en el servidor* la creación del IP Core y la creación del bitstream del proyecto que toma como base este tutorial situado [aquí](https://github.com/cadriansalazarg/InterfacesZynq/tree/master/Sumador_AXI_Lite). Ya que se necesita incorporar el archivo bitstream al proyecto en PetaLinux para su ejecución desde el sistema operativo.
+
+3. Ya se setearon las variables de ambiente de PetaLinux.
+
+4. Se encuentra dentro de la carpeta /home/usuario/PetaLinux_Folder/Petalinux_ZedBoard
+
+
 
 A nivel de funcionamiento, tenemos dos ciclos _for_, donde el primero sumará A y B (primero) y las cargará en Q (segundo). Los datos serán transferidos por _AXILite_.
 
