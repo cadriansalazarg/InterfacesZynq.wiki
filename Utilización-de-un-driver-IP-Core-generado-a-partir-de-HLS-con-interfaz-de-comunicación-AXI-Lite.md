@@ -12,7 +12,7 @@ void adder(float A[SIZE],float B[SIZE],float Q[SIZE],int DataInput,int *DataOutp
 		Q[i] = A[i] + B[i];
 	*DataOutput = DataInput;
 }
-
+```
 
 
 Finalmente, se muestra una figura que ilustra desde una perspectiva de alto nivel el diagrama modular del sistema.
