@@ -66,15 +66,15 @@ Figura 5 - Ventana inicial de la configuración de Bootargs.
 
 Una vez allí adentro vamos a realizar los siguientes pasos:
 
-3.1. Seleccione la opción ***DTG Settings***.
+   a. Seleccione la opción ***DTG Settings***.
 
-3.2  Una vez allí adentro, seleccioné la opción ***Kernel Bootargs***.
+   b.  Una vez allí adentro, seleccioné la opción ***Kernel Bootargs***.
 
-3.3. Deshabilitar (pulsando "N") la opción de _Generate Boot Args Automatically_
+   c. Deshabilitar (pulsando "N") la opción de _Generate Boot Args Automatically_
 
-3.4. Seleccionar _User Set Kernel Bootargs_.
+   d. Seleccionar _User Set Kernel Bootargs_.
 
-3.5. En el espacio que se abrirá, escribir:
+   e. En el espacio que se abrirá, escribir:
 
 ````
 console=ttyPS0,115200 earlyprintk uio_pdrv_genirq.of_id=generic-uio
