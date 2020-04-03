@@ -55,9 +55,9 @@ cd Petalinux_ZedBoard
 
 3. Para iniciar con el proceso de incorporación del hardware producido en el apartado anterior, debemos vincularlo mediante el siguiente comando:
 
-```` bash
+``` bash
 petalinux-config --get-hw-description=/RutaAlProyecto/NombreDelProyecto/NombreDelProyecto.sdk/
-````
+```
 
 Esto abrirá una ventana para configurar los argumentos de booteo. Tal y como se oberva en la figura:
 
