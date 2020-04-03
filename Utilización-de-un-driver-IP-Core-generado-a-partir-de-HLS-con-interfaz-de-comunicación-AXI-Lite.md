@@ -32,53 +32,58 @@ Finalmente, se muestra una figura que ilustra desde una perspectiva de alto nive
 
 3. Ya se setearon las variables de ambiente de PetaLinux.
 
-4. Se encuentra dentro de la carpeta /home/usuario/PetaLinux_Folder/Petalinux_ZedBoard
+4. Se encuentra dentro de la carpeta /home/usuario/PetaLinux_Folder
 
 ## Creando el proyecto de PetaLinux e integrando la implementación del Hardware
 
 ### Creando el proyecto:
 
-En buena teoría, con el hardware exportado podríamos correrlo en _Baremetal_ en la ZedBoard usando el Xilinx SDK, sin embargo, es hora de entrar a las grandes ligas y usarlo en PetaLinux. Para comenzar, nos ubicamos en nuestro directorio de trabajo, que en nuestro caso será:
+En buena teoría, con el hardware exportado podríamos correrlo en _Baremetal_ en la ZedBoard usando el Xilinx SDK, tal y como se realiza en la guía presente dentro de la siguiente [carpeta](https://github.com/cadriansalazarg/InterfacesZynq/tree/master/Sumador_AXI_Lite). sin embargo, es hora de entrar a las grandes ligas y usarlo en PetaLinux. 
 
-````
-~$PetaLinux/
-````
-1. Creamos un nuevo proyecto de PetaLinux, en este caso, se llamará _adder_ y usaremos la plantilla Zynq, compatible con la ZedBoard:
+1. Creamos un nuevo proyecto de PetaLinux, en este caso, se llamará Petalinux_ZedBoard y usaremos la plantilla bsp Zynq, compatible con la ZedBoard:
 
+````bash
+petalinux-create -t project -s /opt/Petalinux/bsp/avnet-digilent-zedboard-v2016.4-final1.bsp -n Petalinux_ZedBoard
 ````
-petalinux-create -t project -s /opt/Petalinux/bsp/avnet-digilent-zedboard-v2016.4-final1.bsp -n Petalinux1
-````
+
+2. Ingrese a la carpeta del nuevo proyecto creado.
+```
+cd Petalinux_ZedBoard
+```
 
 ### Configurando el dispositivo:
 
-2. Para iniciar con el proceso de incorporación del hardware producido en el apartado anterior, debemos vincularlo mediante el siguiente comando:
+3. Para iniciar con el proceso de incorporación del hardware producido en el apartado anterior, debemos vincularlo mediante el siguiente comando:
 
-````
+```` bash
 petalinux-config --get-hw-description=/RutaAlProyecto/NombreDelProyecto/NombreDelProyecto.sdk/
 ````
-En nuestro caso particular, de acuerdo con el apartado anterior, la ruta es:
 
-````
-petalinux-config --get-hw-description=../Vivado/project_1/adder.sdk/
-````
-Esto abrirá una ventana para configurar los argumentos de booteo. En esto debemos:
+Esto abrirá una ventana para configurar los argumentos de booteo. Tal y como se oberva en la figura:
 
-2.1. Seleccionar Kernel Bootarg
+![Ventana de conguración de los argumentos de booteo en PetaLinux 2018.3](https://github.com/cadriansalazarg/InterfacesZynq/raw/master/wikiimages/Imagen_Configurar_Hardware_ZedBoard_AXILite.png)
+Figura 5 - Ventana inicial de la configuración de Bootargs.
 
-2.2. Deshabilitar (pulsando "N") la opción de _Generate Boot Args Automatically_
+Una vez allí adentro vamos a realizar los siguientes pasos:
 
-2.3. Seleccionar _User Set Kernel Bootargs_.
+    3.1. Seleccione la opción ***DTG Settings***.
 
-2.4. En el espacio que se abrirá, escribir:
+    3.2  Una vez allí adentro, seleccioné la opción ***Kernel Bootargs***.
+
+    3.2. Deshabilitar (pulsando "N") la opción de _Generate Boot Args Automatically_
+
+    3.3. Seleccionar _User Set Kernel Bootargs_.
+
+    3.4. En el espacio que se abrirá, escribir:
 
 ````
 console=ttyPS0,115200 earlyprintk uio_pdrv_genirq.of_id=generic-uio
 ````
 Lo resultante deberá quedar como la siguiente imagen:
 
-![](https://github.com/cadriansalazarg/Multi-FPGANeural/raw/master/wikiimages/Bootargs_TUT1LL.png)
+![](https://github.com/cadriansalazarg/InterfacesZynq/raw/master/wikiimages/Bootargs_TUT1LL.png)
 
-Figura 5 - Configuración de Bootargs
+Figura 5 - Configuración de Bootargs deseada.
 
 Después de eso, seleccionar _Save_ y luego salir usando _Exit_.
 
@@ -90,41 +95,53 @@ petalinux-config -c device-tree
 Este comando crea nuevos archivos de configuración, que necesitamos tener en consideración para los siguientes pasos. Estos archivos son creados en la ruta relativa al root del proyecto:
 
 ````
-components/plnx_workspace/device-tree-generation/
+components/plnx_workspace/device-tree/device-tree/
 ````
-De los archivos internos, nos interesa el _pl.dtsi_.
+De los archivos internos, nos interesa el archivo nombrado como ***pl.dtsi***.
 
-4. Copiamos el contenido del archivo del _pl.dtsi_ con su editor de preferencia y, luego, lo copiamos al final del archivo _project-spec/meta-user/recipes-dt/device-tree/files/system-top.dts_. Además, realizamos los siguientes cambios:
+4. Copiamos el contenido del archivo del ***pl.dtsi*** con su editor de preferencia y, luego, lo copiamos ***al final del archivo*** _project-spec/meta-user/recipes-bsp/device-tree/files/system-user.dts_. El archivo final debe verse de la siguiente forma:
 
-4.1. En lugar de la primera llave que antecede al _amba_, colocamos un "&" antes de este: _&amba_.
-
-4.2. Quitar _adder_0: _ de la línea posterior a _ranges_.
-
-4.3. Reemplazar _compatible = "lnxs,adder_1.0"_ (en nuestro caso; _func_) por _compatible = "generic-uio"_.
-
-Con todos estos cambios, el código dentro de _system-top.dts_ debe quedar similar al siguiente:
-
-````
-/dts-v1/;
+```bash
 /include/ "system-conf.dtsi"
 / {
 };
-&amba_pl {
-        #address-cells = <1>;
-        #size-cells = <1>;
-        compatible = "simple-bus";
-        ranges ;
-        adder@43c00000 {
-                compatible = "generic-uio";
-                interrupt-parent = <&intc>;
-                interrupts = <0 29 4>;
-                reg = <0x43c00000 0x10000>;
-                xlnx,s-axi-bus-addr-width = <0x8>;
-                xlnx,s-axi-bus-data-width = <0x20>;
-        };
+/ {
+	amba_pl: amba_pl {
+		#address-cells = <1>;
+		#size-cells = <1>;
+		compatible = "simple-bus";
+		ranges ;
+		adder_0: adder@43c00000 {
+			clock-names = "ap_clk";
+			clocks = <&clkc 15>;
+			compatible = "xlnx,adder-1.0";
+			interrupt-names = "interrupt";
+			interrupt-parent = <&intc>;
+			interrupts = <0 29 4>;
+			reg = <0x43c00000 0x10000>;
+			xlnx,s-axi-axilites-addr-width = <0x9>;
+			xlnx,s-axi-axilites-data-width = <0x20>;
+		};
+		axi_timer_0: timer@42800000 {
+			clock-frequency = <100000000>;
+			clock-names = "s_axi_aclk";
+			clocks = <&clkc 15>;
+			compatible = "xlnx,axi-timer-2.0", "xlnx,xps-timer-1.00.a";
+			interrupt-names = "interrupt";
+			interrupt-parent = <&intc>;
+			interrupts = <0 30 4>;
+			reg = <0x42800000 0x10000>;
+			xlnx,count-width = <0x20>;
+			xlnx,gen0-assert = <0x1>;
+			xlnx,gen1-assert = <0x1>;
+			xlnx,one-timer-only = <0x0>;
+			xlnx,trig0-assert = <0x1>;
+			xlnx,trig1-assert = <0x1>;
+		};
+	};
 };
+```
 
-````
 5. Una forma para comprobar que la edición fue correcta y para recompilar el árbol de dispositivos, instalando nuestro IP Core como un "generic uio", es con el comando:
 
 ````
