@@ -190,7 +190,7 @@ project-spec/hw-description/drivers/adder_v1_0/src/xadder_hw.h
 7.2. Pegamos el contenido de 7.1 al inicio, en el archivo de la ruta:
 
 ````
-project-spec/meta-user/recipes-apps/test-adder/test-adder/test-adder.c
+project-spec/meta-user/recipes-apps/test-adder/files/test-adder.c
 ````
 
 8. En el archivo _test-adder.c_, antes de int main(), podemos borrar el _include_ de _stdio_ y pegar:
