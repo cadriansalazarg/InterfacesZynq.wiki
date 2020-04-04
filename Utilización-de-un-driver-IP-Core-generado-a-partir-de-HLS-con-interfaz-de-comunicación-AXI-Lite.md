@@ -105,39 +105,37 @@ De los archivos internos, nos interesa el archivo nombrado como ***pl.dtsi***.
 /include/ "system-conf.dtsi"
 / {
 };
-/ {
-	amba_pl: amba_pl {
-		#address-cells = <1>;
-		#size-cells = <1>;
-		compatible = "simple-bus";
-		ranges ;
-		adder_0: adder@43c00000 {
-			clock-names = "ap_clk";
-			clocks = <&clkc 15>;
-			compatible = "xlnx,adder-1.0";
-			interrupt-names = "interrupt";
-			interrupt-parent = <&intc>;
-			interrupts = <0 29 4>;
-			reg = <0x43c00000 0x10000>;
-			xlnx,s-axi-axilites-addr-width = <0x9>;
-			xlnx,s-axi-axilites-data-width = <0x20>;
-		};
-		axi_timer_0: timer@42800000 {
-			clock-frequency = <100000000>;
-			clock-names = "s_axi_aclk";
-			clocks = <&clkc 15>;
-			compatible = "xlnx,axi-timer-2.0", "xlnx,xps-timer-1.00.a";
-			interrupt-names = "interrupt";
-			interrupt-parent = <&intc>;
-			interrupts = <0 30 4>;
-			reg = <0x42800000 0x10000>;
-			xlnx,count-width = <0x20>;
-			xlnx,gen0-assert = <0x1>;
-			xlnx,gen1-assert = <0x1>;
-			xlnx,one-timer-only = <0x0>;
-			xlnx,trig0-assert = <0x1>;
-			xlnx,trig1-assert = <0x1>;
-		};
+&amba_pl {
+	#address-cells = <1>;
+	#size-cells = <1>;
+	compatible = "simple-bus";
+	ranges ;
+	adder@43c00000 {
+		clock-names = "ap_clk";
+		clocks = <&clkc 15>;
+		compatible = "generic-uio";
+		interrupt-names = "interrupt";
+		interrupt-parent = <&intc>;
+		interrupts = <0 29 4>;
+		reg = <0x43c00000 0x10000>;
+		xlnx,s-axi-axilites-addr-width = <0x9>;
+		xlnx,s-axi-axilites-data-width = <0x20>;
+	};
+	timer@42800000 {
+		clock-frequency = <100000000>;
+		clock-names = "s_axi_aclk";
+		clocks = <&clkc 15>;
+		compatible = "generic-uio";
+		interrupt-names = "interrupt";
+		interrupt-parent = <&intc>;
+		interrupts = <0 30 4>;
+		reg = <0x42800000 0x10000>;
+		xlnx,count-width = <0x20>;
+		xlnx,gen0-assert = <0x1>;
+		xlnx,gen1-assert = <0x1>;
+		xlnx,one-timer-only = <0x0>;
+		xlnx,trig0-assert = <0x1>;
+		xlnx,trig1-assert = <0x1>;
 	};
 };
 ```
