@@ -99,7 +99,30 @@ components/plnx_workspace/device-tree/device-tree/
 ````
 De los archivos internos, nos interesa el archivo nombrado como ***pl.dtsi***.
 
-4. Copiamos el contenido del archivo del ***pl.dtsi*** con su editor de preferencia y, luego, lo copiamos ***al final del archivo*** _project-spec/meta-user/recipes-bsp/device-tree/files/system-user.dts_. El archivo final debe verse de la siguiente forma:
+4. Copiamos el contenido del archivo del ***pl.dtsi*** con su editor de preferencia y, luego, lo copiamos ***al final del archivo*** _project-spec/meta-user/recipes-bsp/device-tree/files/system-user.dts_. Además, realizamos los siguientes cambios:
+
+4.1. Eliminar la línea que se observa de la siguiente forma ```/ {``.
+
+4.2. Sustituir la declaración ```amba_pl: amba_pl {``` por     ```&amba_pl```.
+
+4.3. Borrar la declaración ```adder_0: ``` de la línea posterior a ```ranges ;```.
+
+4.4. Borrar la declaración ```axi_timer_0: ```.
+
+4.5. Reemplazar ```compatible = "xlnx,adder-1.0";```  por ```compatible = "generic-uio";```.
+
+4.6. Reemplazar ```compatible = "xlnx,axi-timer-2.0", "xlnx,xps-timer-1.00.a";```  por ```compatible = "generic-uio";```.
+
+4.7. Borrar el último paréntesis que contenía le archivo ```};```.
+
+4.8. Borrar el texto comentado.
+
+4.9. Reparar el identado del código ya que cambió con la eliminación del primer paréntesis.
+
+Con todos estos cambios, el código dentro de _system-top.dts_ debe quedar similar al siguiente:
+
+
+El archivo final debe verse de la siguiente forma:
 
 ```bash
 /include/ "system-conf.dtsi"
