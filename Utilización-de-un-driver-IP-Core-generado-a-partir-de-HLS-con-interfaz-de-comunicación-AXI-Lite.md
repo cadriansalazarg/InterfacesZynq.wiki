@@ -208,7 +208,7 @@ Se incorporan las librerías sys/mman para el manejo del I/O del Zynq, el _time_
 
 9. Sustituimos toda la función _int main()_ por las siguientes funciones:
 
-````
+```C
 #define ARRAY_SIZE 10			//tamaño de los arreglos.
 
 //ADDERión que utiliza el HW
@@ -297,11 +297,11 @@ int main(int argc, char **argv)       //ADDERión principal
 	return 0;
 }
 
-````
+```
 
 Este es el código de la app, que permite interactuar con el hardware implementado, insertando datos y leyéndolos, con posibilidad de desplegarlos en pantalla. Para ello, el archivo final debe quedar similar o igual al siguiente:
 
-````
+```C
 #define XADDER_AXILITES_ADDR_AP_CTRL 0x00
 #define XADDER_AXILITES_ADDR_GIE     0x04
 #define XADDER_AXILITES_ADDR_IER     0x08
@@ -415,11 +415,11 @@ int main(int argc, char **argv)       //ADDERión principal
 
 	return 0;
 }
-````
+```
 
 10. Comprobar si la app está habilitada:
 
-````
+```bash
 petalinux-config -c rootfs
 ````
 
@@ -430,7 +430,7 @@ Una vez que se abra el menu en la terminal, deberá seleccionar la opción ***ap
 
 11.1. Editar el archivo Makefile de la aplicación, disponible en _project-spec/meta-user/recipes-apps/test-adder/files/Makefile_ y colocar el siguiente contenido:
 
-````
+```bash
 APP = test-adder
 
 # Add any other object files to this list below
@@ -444,21 +444,21 @@ $(APP): $(APP_OBJS)
 	$(CC) $(LDFLAGS) -o $@ $(APP_OBJS) $(LDLIBS)
 
 clean:
-````
+```
 
 11.2. Ejecutar:
 
-````
+```bash
 petalinux-build -x package
-````
+```
 
 ### Finalización y prueba del proyecto
 
 12. Compilar el proyecto con:
 
-````
-petalinux-package --boot --format BIN --fsbl images/linux/zynq_fsbl.elf --fpga images/linux/design_1_wrapper.bit --u-boot --force
-````
+```bash
+petalinux-package --boot --format BIN --fsbl images/linux/zynq_fsbl.elf --fpga images/linux/system.bit --u-boot --force
+```
 **Nota**: Dependiendo del nombre del diseño, el nombre del archivo _design_1_wrapper.bit_ puede cambiar. Para ello, asegúrese revisando con _ls_ el nombre del archivo en _images/linux/_
 
 13. Utilizar el siguiente comando para navegar a la carpeta ```cd images/linux```.
