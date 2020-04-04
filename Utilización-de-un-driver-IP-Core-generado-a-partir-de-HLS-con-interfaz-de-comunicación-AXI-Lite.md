@@ -428,7 +428,7 @@ Una vez que se abra el menu en la terminal, deberá seleccionar la opción ***ap
 
 11. Compilar la aplicación, siguiendo los siguientes pasos:
 
-11.1. Editar el archivo Makefile de la aplicación, disponible en _project-spec/meta-user/recipes-apps/test-adder/test-adder/Makefile_ y colocar el siguiente contenido:
+11.1. Editar el archivo Makefile de la aplicación, disponible en _project-spec/meta-user/recipes-apps/test-adder/files/Makefile_ y colocar el siguiente contenido:
 
 ````
 APP = test-adder
