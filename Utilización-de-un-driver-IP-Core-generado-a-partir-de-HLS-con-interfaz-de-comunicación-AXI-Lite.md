@@ -423,6 +423,9 @@ int main(int argc, char **argv)       //ADDERión principal
 petalinux-config -c rootfs
 ````
 
+Una vez que se abra el menu en la terminal, deberá seleccionar la opción ***apps*** y verificar que la app se encuentra seleccionada. El resultado debe verse similar a la siguiente imagen:
+![Ventana emergente que comprueba que la app efectivamente fue cargada](https://github.com/cadriansalazarg/InterfacesZynq/raw/master/wikiimages/verificar_app_cargada.png)
+
 11. Compilar la aplicación, siguiendo los siguientes pasos:
 
 11.1. Editar el archivo Makefile de la aplicación, disponible en _project-spec/meta-user/recipes-apps/test-adder/test-adder/Makefile_ y colocar el siguiente contenido:
