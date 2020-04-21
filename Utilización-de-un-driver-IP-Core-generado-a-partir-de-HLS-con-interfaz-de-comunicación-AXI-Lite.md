@@ -43,7 +43,7 @@ En buena teoría, con el hardware exportado podríamos correrlo en _Baremetal_ e
 1. Creamos un nuevo proyecto de PetaLinux, en este caso, se llamará Petalinux_ZedBoard y usaremos la plantilla bsp Zynq, compatible con la ZedBoard:
 
 ````bash
-petalinux-create -t project -s /opt/Petalinux/bsp/avnet-digilent-zedboard-v2016.4-final1.bsp -n Petalinux_ZedBoard
+petalinux-create -t project -s /home/csalazar/PetaLinux_bsp/avnet-digilent-zedboard-v2018.3-final.bsp -n Petalinux_ZedBoard
 ````
 
 2. Ingrese a la carpeta del nuevo proyecto creado.
