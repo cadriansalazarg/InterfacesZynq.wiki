@@ -7,3 +7,5 @@
 
 3. [Utilización de un driver IP Core generado a partir de HLS con interfaz de comunicación AXI Lite](https://github.com/cadriansalazarg/InterfacesZynq/wiki/Utilizaci%C3%B3n-de-un-driver-IP-Core-generado-a-partir-de-HLS-con-interfaz-de-comunicaci%C3%B3n-AXI-Lite)
 
+4. [Utilización del driver del DMA usando PetaLinux en C](https://github.com/cadriansalazarg/InterfacesZynq/wiki/Utilizaci%C3%B3n-del-driver-del-DMA-usando-PetaLinux-en-C)
+
