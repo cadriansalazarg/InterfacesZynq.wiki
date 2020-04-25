@@ -41,7 +41,7 @@ cd Petalinux_ZedBoard
 
 ### Configurando el dispositivo:
 
-3. Para iniciar con el proceso de incorporación del hardware producido en el apartado anterior, debemos vincularlo mediante el siguiente comando:
+1. Para iniciar con el proceso de incorporación del hardware producido en el apartado anterior, debemos vincularlo mediante el siguiente comando:
 
 ``` bash
 petalinux-config --get-hw-description=/RutaAlProyecto/NombreDelProyecto/NombreDelProyecto.sdk/
@@ -75,7 +75,7 @@ Figura 5 - Configuración de Bootargs deseada.
 
 Después de eso, seleccionar _Save_ y luego salir usando _Exit_.
 
-3. Se compila el árbol de dispositivos (device tree). Esto ayudará a que el Petalinux defina el dispositivo que usaremos (uio0), usando:
+2. Se compila el árbol de dispositivos (device tree). Esto ayudará a que el Petalinux defina el dispositivo que usaremos (uio0), usando:
 
 ````
 petalinux-config -c device-tree
@@ -87,69 +87,115 @@ components/plnx_workspace/device-tree/device-tree/
 ````
 De los archivos internos, nos interesa el archivo nombrado como ***pl.dtsi***.
 
-4. Copiamos el contenido del archivo del ***pl.dtsi*** con su editor de preferencia y, luego, lo copiamos ***al final del archivo*** _project-spec/meta-user/recipes-bsp/device-tree/files/system-user.dts_. Además, realizamos los siguientes cambios:
+3. Copiamos el contenido del archivo del ***pl.dtsi*** con su editor de preferencia y, luego, lo copiamos ***al final del archivo*** _project-spec/meta-user/recipes-bsp/device-tree/files/system-user.dtsi_. Además, realizamos los siguientes cambios:
 
-4.1. Eliminar la línea que se observa de la siguiente forma ```/ {``.
+3.1. Eliminar la línea que se observa de la siguiente forma ```/ {``.
 
-4.2. Sustituir la declaración ```amba_pl: amba_pl``` por     ```&amba_pl```.
+3.2. Sustituir la declaración ```amba_pl: amba_pl``` por     ```&amba_pl```.
 
-4.3. Borrar la declaración ```adder_0: ``` de la línea posterior a ```ranges ;```.
+3.3. Borrar la declaración ```axi_dma_0: ``` de la línea posterior a ```ranges ;```.
 
-4.4. Borrar la declaración ```axi_timer_0: ```.
+3.4. Reemplazar la línea  ```interrupts = <0 29 4 0 30 4>;``` por ```interrupts = <0 30 4>;```, ya que solo usaremos la interrupción del device hacia la memoria. 
 
-4.5. Reemplazar ```compatible = "xlnx,adder-1.0";```  por ```compatible = "generic-uio";```.
-
-4.6. Reemplazar ```compatible = "xlnx,axi-timer-2.0", "xlnx,xps-timer-1.00.a";```  por ```compatible = "generic-uio";```.
-
-4.7. Borrar el último paréntesis que contenía le archivo ```};```.
-
-4.8. Borrar el texto comentado.
-
-4.9. Reparar el identado del código ya que cambió con la eliminación del primer paréntesis.
-
-Con todos estos cambios, el código dentro de _system-top.dts_ debe quedar similar al siguiente:
+3.5. Reemplazar ```compatible = "xlnx,axi-dma-7.1", "xlnx,axi-dma-1.00.a";```  por ```compatible = "generic-uio";```.
 
 
-El archivo final debe verse de la siguiente forma:
+3.6. Borrar el último paréntesis que contenía le archivo ```};```.
 
-```bash
+3.7. Borrar el texto comentado.
+
+3.8. Reparar el identado del código ya que cambió con la eliminación del primer paréntesis.
+
+3.9. Agregamos el driver del dma y reservamos la memoria que utilizaremos para las transferencias de memoria del DMA. Modifique la línea que se ve de la siguiente forma:
+```
 /include/ "system-conf.dtsi"
 / {
 };
+```
+por la siguiente línea:
+```
+/include/ "system-conf.dtsi"
+/ {
+	reserved-memory {
+		#address-cells = <1>;
+		#size-cells = <1>;
+		ranges;
+		image_buf0: image_buf0@0 {
+			compatible = "shared-dma-pool";
+			reusable;
+			reg = <0x18000000 0x00800000>; 
+			label = "image_buf0";
+		};
+	};
+	udmabuf0@0x00 {
+		compatible = "ikwzm,udmabuf-0.10.a";
+		device-name = "udmabuf0";
+		size = <0x00800000>;
+		memory-region = <&image_buf0>;
+	};
+};
+```
+Con respecto a la memoria reservada que estamos colocando aquí, de nuevo, esta será con el objetivo de que el S.O nos reserve este espacio, para que nosotros lo podamos usar libremente para colocar tanto los datos que vamos a transferir vía DMA, como para recibirlos y de esta forma nos aseguramos que el O.S no accederá a esta región de memoria. El argumento ```reg = <0x18000000 0x00800000>;``` especifica, la dirección base que vamos a reservar y el tamaño. Asímismo, para el driver del DMA, es de importancia el tamaño de este, el cual se especifica en su argumento size.
+  
+Con todos estos cambios, el código dentro del archivo _system-user.dtsi_ debe quedar similar al siguiente:
+```bash
+/include/ "system-conf.dtsi"
+/ {
+	reserved-memory {
+		#address-cells = <1>;
+		#size-cells = <1>;
+		ranges;
+		image_buf0: image_buf0@0 {
+			compatible = "shared-dma-pool";
+			reusable;
+			reg = <0x18000000 0x00800000>; 
+			label = "image_buf0";
+		};
+	};
+	udmabuf0@0x00 {
+		compatible = "ikwzm,udmabuf-0.10.a";
+		device-name = "udmabuf0";
+		size = <0x00800000>;
+		memory-region = <&image_buf0>;
+	};
+};
+
+
 &amba_pl {
 	#address-cells = <1>;
 	#size-cells = <1>;
 	compatible = "simple-bus";
 	ranges ;
-	adder@43c00000 {
-		clock-names = "ap_clk";
-		clocks = <&clkc 15>;
+	dma@40400000 {
+		#dma-cells = <1>;
+		clock-names = "s_axi_lite_aclk", "m_axi_mm2s_aclk", "m_axi_s2mm_aclk";
+		clocks = <&clkc 15>, <&clkc 15>, <&clkc 15>;
 		compatible = "generic-uio";
-		interrupt-names = "interrupt";
-		interrupt-parent = <&intc>;
-		interrupts = <0 29 4>;
-		reg = <0x43c00000 0x10000>;
-		xlnx,s-axi-axilites-addr-width = <0x9>;
-		xlnx,s-axi-axilites-data-width = <0x20>;
-	};
-	timer@42800000 {
-		clock-frequency = <100000000>;
-		clock-names = "s_axi_aclk";
-		clocks = <&clkc 15>;
-		compatible = "generic-uio";
-		interrupt-names = "interrupt";
+		interrupt-names = "mm2s_introut", "s2mm_introut";
 		interrupt-parent = <&intc>;
 		interrupts = <0 30 4>;
-		reg = <0x42800000 0x10000>;
-		xlnx,count-width = <0x20>;
-		xlnx,gen0-assert = <0x1>;
-		xlnx,gen1-assert = <0x1>;
-		xlnx,one-timer-only = <0x0>;
-		xlnx,trig0-assert = <0x1>;
-		xlnx,trig1-assert = <0x1>;
+		reg = <0x40400000 0x10000>;
+		xlnx,addrwidth = <0x20>;
+		xlnx,sg-length-width = <0xe>;
+		dma-channel@40400000 {
+			compatible = "xlnx,axi-dma-mm2s-channel";
+			dma-channels = <0x1>;
+			interrupts = <0 29 4>;
+			xlnx,datawidth = <0x20>;
+			xlnx,device-id = <0x0>;
+		};
+		dma-channel@40400030 {
+			compatible = "xlnx,axi-dma-s2mm-channel";
+			dma-channels = <0x1>;
+			interrupts = <0 30 4>;
+			xlnx,datawidth = <0x20>;
+			xlnx,device-id = <0x0>;
+		};
 	};
 };
 ```
+
+### Configurando el driver del DMA:
 
 5. Una forma para comprobar que la edición fue correcta y para recompilar el árbol de dispositivos, instalando nuestro IP Core como un "generic uio", es con el comando:
 
