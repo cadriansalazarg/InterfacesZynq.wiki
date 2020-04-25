@@ -26,7 +26,7 @@ En cuanto a la aplicación en elaborada en C, se contruyó una aplicación en la
 
 ### Creando el proyecto:
 
-En buena teoría, con el hardware exportado podríamos correrlo en _Baremetal_ en la ZedBoard usando el Xilinx SDK, tal y como se realiza en la guía presente dentro de la siguiente [carpeta](https://github.com/cadriansalazarg/InterfacesZynq/tree/master/Sumador_AXI_Lite). sin embargo, es hora de entrar a las grandes ligas y usarlo en PetaLinux. 
+En buena teoría, con el hardware exportado podríamos correrlo en _Baremetal_ en la ZedBoard usando el Xilinx SDK, tal y como se realiza en la guía presente dentro de la siguiente [carpeta](https://github.com/cadriansalazarg/InterfacesZynq/tree/master/Loop_Back_FIFO_DMA). Sin embargo, es hora de entrar a las grandes ligas y usarlo en PetaLinux. 
 
 1. Creamos un nuevo proyecto de PetaLinux, en este caso, se llamará Petalinux_ZedBoard y usaremos la plantilla bsp Zynq, compatible con la ZedBoard:
 
@@ -91,7 +91,7 @@ De los archivos internos, nos interesa el archivo nombrado como ***pl.dtsi***.
 
 4.1. Eliminar la línea que se observa de la siguiente forma ```/ {``.
 
-4.2. Sustituir la declaración ```amba_pl: amba_pl {``` por     ```&amba_pl```.
+4.2. Sustituir la declaración ```amba_pl: amba_pl``` por     ```&amba_pl```.
 
 4.3. Borrar la declaración ```adder_0: ``` de la línea posterior a ```ranges ;```.
 
