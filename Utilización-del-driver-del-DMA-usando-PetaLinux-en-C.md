@@ -1,24 +1,12 @@
 ## Descripción
 
-Este tutorial es una continuación del proyecto descrito en la carpeta Sumador_AXI_Lite contenido dentro de este repositorio en el siguiente [enlace](https://github.com/cadriansalazarg/InterfacesZynq/tree/master/Sumador_AXI_Lite). En esa carpeta se ilustraba la creación de un IP Core personalizado donde la interfaz de comunicación entre el IP y el Zynq se realizaba utilizando AXI Lite, además, se incorporaba un módulo llamado AXI Timer para realizar la medición del tiempo en las transacciones. En ese proyecto, se manejaba todo el sistema desde Vivado SDK por lo que, en esta wiki, se parte del mismo proyecto, el cual se recomienda fuertemente haberlo realizado con anterioridad, pero ahora el software se controlará desde una aplicación que corre sobre PetaLinux.
+Este tutorial describe como utilizar el AXI DMA manejado desde PetaLinux. Para ello se utiliza el driver del DMA elaborado [aquí](https://github.com/ikwzm/udmabuf). Así, primero se muestra todos los pasos para integrar dicho driver dentro de PetaLinux y después se crea una aplicación en C, la cual utiliza este driver, para comunicarse con el AXI DMA. 
 
+En cuanto al hardware, se utilizó como plantilla el proyecto de Vivado que se muestra en el [enlace](https://github.com/cadriansalazarg/InterfacesZynq/tree/master/Loop_Back_FIFO_DMA). De esta forma, utilizando el AXI DMA y un FIFO, se construyó un LoopBack como el que se muestra en la figura.
 
-Con relación al IP Core personalizado elaborado solo a manera de repaso, ya que toda la información disponible se encuentra [aquí](https://github.com/cadriansalazarg/InterfacesZynq/tree/master/Sumador_AXI_Lite), este consiste de una sumador de dos arreglos de entrada y finalmente todo se retorna igualmente por otro arreglo. Adicionalmente  se hace el loopback de un elemento de tipo entero. A continuación se muestra un pseudocódigo de algoritmo implementado.
+![Loopback utilizando una IP de XIlinx de FIFO donde se realizand transferencias desde y hacia el Zynq mediante el uso del DMA](https://raw.githubusercontent.com/cadriansalazarg/InterfacesZynq/master/Loop_Back_FIFO_DMA/Picture/LoopBack_AXI4_Stream_Data_FIFO.png)
 
-Un pseudocódigo de la función del HLS se muestra aquí:
-```C
-void adder(float A[SIZE],float B[SIZE],float Q[SIZE],int DataInput,int *DataOutput){
-	for(int i = 0; i < SIZE; i++)
-		Q[i] = A[i] + B[i];
-	*DataOutput = DataInput;
-}
-```
-
-
-Finalmente, se muestra una figura que ilustra desde una perspectiva de alto nivel el diagrama modular del sistema.
-
-![Sumador personalizado generado en HLS donde todas las interfaces son generadas con AXI4-Lite, de esta forma se realiza la comunicación con el Zynq](https://raw.githubusercontent.com/cadriansalazarg/InterfacesZynq/master/Sumador_AXI_Lite/imagen/Sumador_AXI_4Lite.png)
-
+En cuanto a la aplicación en elaborada en C, se contruyó una aplicación en la cual se realiza el envio de 512 elementos de 32 bits, particionados en dos transferencias. Primero se envían 256 elementos de 32 bits, luego se reciben estos 256 elementos y se realiza una nueva transferencia de otros 256 elementos de 32 bits casa uno, y se reciben estos nuevamente. Finalmente para validar el funcionamiento, se imprimen en la consola estos 512 elementos, tanto, los enviados como los recibidos. Además, se realiza una medición del tiempo de toda la transacción total, y así conocer, el tiempo de duración de la transferencia.
 
 ## Requisitos previos:
 
@@ -28,11 +16,11 @@ Finalmente, se muestra una figura que ilustra desde una perspectiva de alto nive
 
 2. La persona se encuentra conectada al servidor de la Escuela de Ingeniería Electrónica.
 
-3. Se realizó *en el servidor* la creación del IP Core y la creación del bitstream del proyecto que toma como base este tutorial situado [aquí](https://github.com/cadriansalazarg/InterfacesZynq/tree/master/Sumador_AXI_Lite). Ya que se necesita incorporar el archivo bitstream al proyecto en PetaLinux para su ejecución desde el sistema operativo.
+3. Se realizó *en el servidor* la creación del proyecto en Vivado y se generó su respectivo bitstream. Además se esportó el hardware incluyendo el bitstream. Los pasos a seguir de forma detallada se muestran  [aquí](https://github.com/cadriansalazarg/InterfacesZynq/tree/master/Loop_Back_FIFO_DMA)
 
-3. Ya se setearon las variables de ambiente de PetaLinux.
+4. Ya se setearon las variables de ambiente de PetaLinux.
 
-4. Se encuentra dentro de la carpeta /home/usuario/PetaLinux_Folder
+5. Se encuentra dentro de la carpeta /home/usuario/PetaLinux_Folder
 
 ## Creando el proyecto de PetaLinux e integrando la implementación del Hardware
 
