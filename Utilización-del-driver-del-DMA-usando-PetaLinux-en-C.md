@@ -6,6 +6,8 @@ En cuanto al hardware, se utilizó como plantilla el proyecto de Vivado que se m
 
 ![Loopback utilizando una IP de XIlinx de FIFO donde se realizand transferencias desde y hacia el Zynq mediante el uso del DMA](https://raw.githubusercontent.com/cadriansalazarg/InterfacesZynq/master/Loop_Back_FIFO_DMA/Picture/LoopBack_AXI4_Stream_Data_FIFO.png)
 
+Figura 1 - Diagrama de bloques del sistema implementado aquí.
+
 En cuanto a la aplicación en elaborada en C, se contruyó una aplicación en la cual se realiza el envio de 512 elementos de 32 bits, particionados en dos transferencias. Primero se envían 256 elementos de 32 bits, luego se reciben estos 256 elementos y se realiza una nueva transferencia de otros 256 elementos de 32 bits casa uno, y se reciben estos nuevamente. Finalmente para validar el funcionamiento, se imprimen en la consola estos 512 elementos, tanto, los enviados como los recibidos. Además, se realiza una medición del tiempo de toda la transacción total, y así conocer, el tiempo de duración de la transferencia.
 
 ## Requisitos previos:
@@ -32,13 +34,13 @@ En buena teoría, con el hardware exportado podríamos correrlo en _Baremetal_ e
 
 1. Creamos un nuevo proyecto de PetaLinux, en este caso, se llamará Petalinux_ZedBoard y usaremos la plantilla bsp Zynq, compatible con la ZedBoard:
 
-````bash
+```bash
 petalinux-create -t project -s /home/csalazar/PetaLinux_bsp/avnet-digilent-zedboard-v2018.3-final.bsp -n Petalinux_ZedBoard
-````
+```
 
 2. Ingrese a la carpeta del nuevo proyecto creado.
 
-```
+```bash
 cd Petalinux_ZedBoard
 ```
 
@@ -55,7 +57,7 @@ petalinux-config --get-hw-description=/RutaAlProyecto/NombreDelProyecto/NombreDe
 Esto abrirá una ventana para configurar los argumentos de booteo. Tal y como se oberva en la figura:
 
 ![Ventana de conguración de los argumentos de booteo en PetaLinux 2018.3](https://github.com/cadriansalazarg/InterfacesZynq/raw/master/wikiimages/Imagen_Configurar_Hardware_ZedBoard_AXILite.png)
-Figura 5 - Ventana inicial de la configuración de Bootargs.
+Figura 2 - Ventana inicial de la configuración de Bootargs.
 
 Una vez allí adentro vamos a realizar los siguientes pasos:
 
@@ -77,7 +79,7 @@ Lo resultante deberá quedar como la siguiente imagen:
 
 ![Ventana de configuración deseada](https://github.com/cadriansalazarg/InterfacesZynq/raw/master/wikiimages/Bootargs_TUT1LL.png)
 
-Figura 5 - Configuración de Bootargs deseada.
+Figura 3 - Configuración de Bootargs deseada.
 
 Después de eso, seleccionar _Save_ y luego salir usando _Exit_.
 
@@ -238,11 +240,12 @@ petalinux-config -c rootfs
 Esto abrirá la ventana que se muestra en la siguiente imagen. 
 
 ![Ventana para configurar el kernel de PetaLinux 2018.3](https://github.com/cadriansalazarg/InterfacesZynq/raw/master/wikiimages/petalinux-config-kernel12.png)
-Figura 7 - Ventana para modificar el kernel de Petalinux.
+Figura 4 - Ventana para modificar el kernel de Petalinux.
  
 En esta seleccione la opción ***modules*** y asegúrese de que el módulo este agregado.
+
 ![Módulo udmabuf incorporado en la configiración del rootfs en PetaLinux 2018.3](https://github.com/cadriansalazarg/InterfacesZynq/raw/master/wikiimages/petalinux-config-rootfs13.png)
-Figura 8 - Ventana con el módulo del driver udmabuf agregado.
+Figura 5 - Ventana con el módulo del driver udmabuf agregado.
 
 *Tip:* Si lo desea puede igualmente modificar la configuración del kernel mediante el comando
 
@@ -546,7 +549,9 @@ petalinux-config -c rootfs
 Una vez que se abra el menu en la terminal, deberá seleccionar la opción ***apps*** y verificar que la app se encuentra seleccionada. El resultado debe verse similar a la siguiente imagen:
 ![Ventana emergente que comprueba que la app efectivamente fue cargada](https://github.com/cadriansalazarg/InterfacesZynq/raw/master/wikiimages/verificar_app_cargada.png)
 
-6. Finalmente se debe compilar la aplicaci'ón y construir el proyecto mediante el siguiente comando.
+Figura 6 - Dirección IP local
+
+6. Finalmente se debe compilar la aplicación y construir el proyecto mediante el siguiente comando.
 
 ```bash
 petalinux-build -x package
@@ -582,7 +587,7 @@ scp files.tar usuario_de_su_equipo@ip_de_su_equipo:/directorio_destino/files.tar
 
 ![Ifconfig](https://github.com/cadriansalazarg/Multi-FPGANeural/raw/master/wikiimages/ifconfig.png)
 
-Figura 6: Dirección IP local
+Figura 6 - Dirección IP local.
 
 En caso de que el servidor envíe un error, rechazando su conexión, una posible solución es la instalación del paquete **ssh**, con el comando ```sudo apt-get install ssh```. Al realizarse la transferencia del archivo, se solicita la contraseña de su computadora, o en su defecto, la del usuario que está recibiendo la transferencia. A partir del siguiente paso, los comandos utilizados se ejecutan **en su computadora**, por lo que se debe abrir una nueva ventana de la terminal.
 
@@ -604,7 +609,7 @@ tar -xvf files.tar
 
 ![Puerto](https://github.com/cadriansalazarg/Multi-FPGANeural/raw/master/wikiimages/Puerto.png)
 
-Figura 7: Puerto serial asignado a *ZedBoard*
+Figura 7 - Puerto serial asignado a *ZedBoard*
 
 11. Utilizar el comando ```sudo minicom -s```.
 
@@ -612,7 +617,7 @@ Figura 7: Puerto serial asignado a *ZedBoard*
 
 ![minicom]( https://github.com/cadriansalazarg/Multi-FPGANeural/raw/master/wikiimages/menu_minicom.png)
 
-Figura 8: Menú inicial de minicom
+Figura 8 - Menú inicial de minicom
 
 13. Presionar **Enter** para volver al menú principal, y seleccionar la opción en el menú **Exit**. 
 
