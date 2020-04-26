@@ -18,6 +18,7 @@ void adder(float A[SIZE],float B[SIZE],float Q[SIZE],int DataInput,int *DataOutp
 Finalmente, se muestra una figura que ilustra desde una perspectiva de alto nivel el diagrama modular del sistema.
 
 ![Sumador personalizado generado en HLS donde todas las interfaces son generadas con AXI4-Lite, de esta forma se realiza la comunicación con el Zynq](https://raw.githubusercontent.com/cadriansalazarg/InterfacesZynq/master/Sumador_AXI_Lite/imagen/Sumador_AXI_4Lite.png)
+Figura 1 - Diagrama de bloques del sistema implementado.
 
 
 ## Requisitos previos:
@@ -63,7 +64,7 @@ petalinux-config --get-hw-description=/RutaAlProyecto/NombreDelProyecto/NombreDe
 Esto abrirá una ventana para configurar los argumentos de booteo. Tal y como se oberva en la figura:
 
 ![Ventana de conguración de los argumentos de booteo en PetaLinux 2018.3](https://github.com/cadriansalazarg/InterfacesZynq/raw/master/wikiimages/Imagen_Configurar_Hardware_ZedBoard_AXILite.png)
-Figura 5 - Ventana inicial de la configuración de Bootargs.
+Figura 2 - Ventana inicial de la configuración de Bootargs.
 
 Una vez allí adentro vamos a realizar los siguientes pasos:
 
@@ -85,7 +86,7 @@ Lo resultante deberá quedar como la siguiente imagen:
 
 ![Ventana de configuración deseada](https://github.com/cadriansalazarg/InterfacesZynq/raw/master/wikiimages/Bootargs_TUT1LL.png)
 
-Figura 5 - Configuración de Bootargs deseada.
+Figura 3 - Configuración de Bootargs deseada.
 
 Después de eso, seleccionar _Save_ y luego salir usando _Exit_.
 
@@ -183,6 +184,7 @@ Si el mensaje al final de la ejecución es _successfully built device-tree_, la 
 ```bash
 petalinux-create -t apps -n test-adder --enable
 ```
+
 El argumento --enable permite que se habilite de una vez en el rootfs
 
 2. Se requiere copiar las direcciones para el driver el IP Core que hicimos en Vivado. Para ello, nos dirigimos a la ruta dentro del proyecto de PetaLinux (ya que lo importamos), al archivo:
@@ -489,7 +491,7 @@ scp files.tar usuario_de_su_equipo@ip_de_su_equipo:/directorio_destino/files.tar
 
 ![Ifconfig](https://github.com/cadriansalazarg/Multi-FPGANeural/raw/master/wikiimages/ifconfig.png)
 
-Figura 6: Dirección IP local
+Figura 4 - Dirección IP local
 
 En caso de que el servidor envíe un error, rechazando su conexión, una posible solución es la instalación del paquete **ssh**, con el comando ```sudo apt-get install ssh```. Al realizarse la transferencia del archivo, se solicita la contraseña de su computadora, o en su defecto, la del usuario que está recibiendo la transferencia. A partir del siguiente paso, los comandos utilizados se ejecutan **en su computadora**, por lo que se debe abrir una nueva ventana de la terminal.
 
@@ -513,7 +515,7 @@ tar -xvf files.tar
 
 ![Puerto](https://github.com/cadriansalazarg/Multi-FPGANeural/raw/master/wikiimages/Puerto.png)
 
-Figura 7: Puerto serial asignado a *ZedBoard*
+Figura 5: Puerto serial asignado a *ZedBoard*
 
 9. Utilizar el comando ```sudo minicom -s```.
 
@@ -521,7 +523,7 @@ Figura 7: Puerto serial asignado a *ZedBoard*
 
 ![minicom]( https://github.com/cadriansalazarg/Multi-FPGANeural/raw/master/wikiimages/menu_minicom.png)
 
-Figura 8: Menú inicial de minicom
+Figura 6: Menú inicial de minicom
 
 11. Presionar **Enter** para volver al menú principal, y seleccionar la opción en el menú **Exit**. 
 
@@ -555,6 +557,6 @@ El resultado debe ser como el siguiente:
 -------->>>>>>> IMAGEN
 ![]()
 
-Figura 9 - Resultado de la ejecución en PetaLinux
+Figura 7 - Resultado de la ejecución en PetaLinux
 
 16. Una vez probada la aplicación, se puede usar el comando ```rmmod uio_pdrv_genirq``` para eliminar el módulo _uio0_. Para comprobar que el módulo ya no está, simplemente se puede correr la aplicación nuevamente desplegando esta un mensaje de error o correr ```ls /sys/class/uio```.
