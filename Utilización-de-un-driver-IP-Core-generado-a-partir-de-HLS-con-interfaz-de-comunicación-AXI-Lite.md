@@ -1,4 +1,4 @@
-## Descripción
+# Descripción
 
 Este tutorial es una continuación del proyecto descrito en la carpeta Sumador_AXI_Lite contenido dentro de este repositorio en el siguiente [enlace](https://github.com/cadriansalazarg/InterfacesZynq/tree/master/Sumador_AXI_Lite). En esa carpeta se ilustraba la creación de un IP Core personalizado donde la interfaz de comunicación entre el IP y el Zynq se realizaba utilizando AXI Lite, además, se incorporaba un módulo llamado AXI Timer para realizar la medición del tiempo en las transacciones. En ese proyecto, se manejaba todo el sistema desde Vivado SDK por lo que, en esta wiki, se parte del mismo proyecto, el cual se recomienda fuertemente haberlo realizado con anterioridad, pero ahora el software se controlará desde una aplicación que corre sobre PetaLinux.
 
@@ -34,9 +34,9 @@ Finalmente, se muestra una figura que ilustra desde una perspectiva de alto nive
 
 4. Se encuentra dentro de la carpeta /home/usuario/PetaLinux_Folder
 
-## Creando el proyecto de PetaLinux e integrando la implementación del Hardware
 
-### Creando el proyecto:
+# Creando el proyecto de Petalinux
+
 
 En buena teoría, con el hardware exportado podríamos correrlo en _Baremetal_ en la ZedBoard usando el Xilinx SDK, tal y como se realiza en la guía presente dentro de la siguiente [carpeta](https://github.com/cadriansalazarg/InterfacesZynq/tree/master/Sumador_AXI_Lite). sin embargo, es hora de entrar a las grandes ligas y usarlo en PetaLinux. 
 
@@ -47,13 +47,14 @@ petalinux-create -t project -s /home/csalazar/PetaLinux_bsp/avnet-digilent-zedbo
 ````
 
 2. Ingrese a la carpeta del nuevo proyecto creado.
+
 ```
 cd Petalinux_ZedBoard
 ```
 
 ### Configurando el dispositivo:
 
-3. Para iniciar con el proceso de incorporación del hardware producido en el apartado anterior, debemos vincularlo mediante el siguiente comando:
+1. Para iniciar con el proceso de incorporación del hardware producido en el apartado anterior, debemos vincularlo mediante el siguiente comando:
 
 ``` bash
 petalinux-config --get-hw-description=/RutaAlProyecto/NombreDelProyecto/NombreDelProyecto.sdk/
@@ -79,6 +80,7 @@ Una vez allí adentro vamos a realizar los siguientes pasos:
 ````
 console=ttyPS0,115200 earlyprintk uio_pdrv_genirq.of_id=generic-uio
 ````
+
 Lo resultante deberá quedar como la siguiente imagen:
 
 ![Ventana de configuración deseada](https://github.com/cadriansalazarg/InterfacesZynq/raw/master/wikiimages/Bootargs_TUT1LL.png)
@@ -87,40 +89,41 @@ Figura 5 - Configuración de Bootargs deseada.
 
 Después de eso, seleccionar _Save_ y luego salir usando _Exit_.
 
-3. Se compila el árbol de dispositivos (device tree). Esto ayudará a que el Petalinux defina el dispositivo que usaremos (uio0), usando:
+2. Se compila el árbol de dispositivos (device tree). Esto ayudará a que el Petalinux defina el dispositivo que usaremos (uio0), usando:
 
-````
+```bash
 petalinux-config -c device-tree
-````
+```
+
 Este comando crea nuevos archivos de configuración, que necesitamos tener en consideración para los siguientes pasos. Estos archivos son creados en la ruta relativa al root del proyecto:
 
 ````
 components/plnx_workspace/device-tree/device-tree/
 ````
+
 De los archivos internos, nos interesa el archivo nombrado como ***pl.dtsi***.
 
-4. Copiamos el contenido del archivo del ***pl.dtsi*** con su editor de preferencia y, luego, lo copiamos ***al final del archivo*** _project-spec/meta-user/recipes-bsp/device-tree/files/system-user.dts_. Además, realizamos los siguientes cambios:
+3. Copiamos el contenido del archivo del ***pl.dtsi*** con su editor de preferencia y, luego, lo copiamos ***al final del archivo*** _project-spec/meta-user/recipes-bsp/device-tree/files/system-user.dts_. Además, realizamos los siguientes cambios:
 
-4.1. Eliminar la línea que se observa de la siguiente forma ```/ {``.
+3.1. Eliminar la línea que se observa de la siguiente forma ```/ {``.
 
-4.2. Sustituir la declaración ```amba_pl: amba_pl {``` por     ```&amba_pl```.
+3.2. Sustituir la declaración ```amba_pl: amba_pl {``` por     ```&amba_pl```.
 
-4.3. Borrar la declaración ```adder_0: ``` de la línea posterior a ```ranges ;```.
+3.3. Borrar la declaración ```adder_0: ``` de la línea posterior a ```ranges ;```.
 
-4.4. Borrar la declaración ```axi_timer_0: ```.
+3.4. Borrar la declaración ```axi_timer_0: ```.
 
-4.5. Reemplazar ```compatible = "xlnx,adder-1.0";```  por ```compatible = "generic-uio";```.
+3.5. Reemplazar ```compatible = "xlnx,adder-1.0";```  por ```compatible = "generic-uio";```.
 
-4.6. Reemplazar ```compatible = "xlnx,axi-timer-2.0", "xlnx,xps-timer-1.00.a";```  por ```compatible = "generic-uio";```.
+3.6. Reemplazar ```compatible = "xlnx,axi-timer-2.0", "xlnx,xps-timer-1.00.a";```  por ```compatible = "generic-uio";```.
 
-4.7. Borrar el último paréntesis que contenía le archivo ```};```.
+3.7. Borrar el último paréntesis que contenía le archivo ```};```.
 
-4.8. Borrar el texto comentado.
+3.8. Borrar el texto comentado.
 
-4.9. Reparar el identado del código ya que cambió con la eliminación del primer paréntesis.
+3.9. Reparar el identado del código ya que cambió con la eliminación del primer paréntesis.
 
 Con todos estos cambios, el código dentro de _system-top.dts_ debe quedar similar al siguiente:
-
 
 El archivo final debe verse de la siguiente forma:
 
@@ -163,39 +166,42 @@ El archivo final debe verse de la siguiente forma:
 };
 ```
 
-5. Una forma para comprobar que la edición fue correcta y para recompilar el árbol de dispositivos, instalando nuestro IP Core como un "generic uio", es con el comando:
+4. Una forma para comprobar que la edición fue correcta y para recompilar el árbol de dispositivos, instalando nuestro IP Core como un "generic uio", es con el comando:
 
-````
+```bash
 petalinux-build -c device-tree
-````
+```
 
 Si el mensaje al final de la ejecución es _successfully built device-tree_, la edición fue correcta.
 
-### Creando y configurando la app:
 
-6. Se procede a crear la app, con el nombre _test-adder_:
+# Creando y configurando la app:
 
-````
+
+1. Se procede a crear la app, con el nombre _test-adder_:
+
+```bash
 petalinux-create -t apps -n test-adder --enable
-````
+```
 El argumento --enable permite que se habilite de una vez en el rootfs
 
-7. Se requiere copiar las direcciones para el driver el IP Core que hicimos en Vivado. Para ello, nos dirigimos a la ruta dentro del proyecto de PetaLinux (ya que lo importamos), al archivo:
+2. Se requiere copiar las direcciones para el driver el IP Core que hicimos en Vivado. Para ello, nos dirigimos a la ruta dentro del proyecto de PetaLinux (ya que lo importamos), al archivo:
 
 ````
 project-spec/hw-description/drivers/adder_v1_0/src/xadder_hw.h
 ````
-7.1. Copiamos su contenido. Se puede emitir lo que está comentado, ya que solo se requieren los _define_, que contienen las direcciones a las que son mapeados los puertos del IP Core. Asimismo, contiene información sobre su ancho, la dirección base y bus de control.
 
-7.2. Pegamos el contenido de 7.1 al inicio, en el archivo de la ruta:
+2.1. Copiamos su contenido. Se puede emitir lo que está comentado, ya que solo se requieren los _define_, que contienen las direcciones a las que son mapeados los puertos del IP Core. Asimismo, contiene información sobre su ancho, la dirección base y bus de control.
+
+2.2. Pegamos el contenido de 7.1 al inicio, en el archivo de la ruta:
 
 ````
 project-spec/meta-user/recipes-apps/test-adder/files/test-adder.c
 ````
 
-8. En el archivo _test-adder.c_, antes de int main(), podemos borrar el _include_ de _stdio_ y pegar:
+3. En el archivo _test-adder.c_, antes de int main(), podemos borrar el _include_ de _stdio_ y pegar:
 
-````
+```C
 #define XADDER_MAP_SIZE 0X10000
 #include <stdio.h>
 #include <stdlib.h>
@@ -203,10 +209,11 @@ project-spec/meta-user/recipes-apps/test-adder/files/test-adder.c
 #include <sys/mman.h>
 #include <fcntl.h>
 #include <time.h>
-````
+```
+
 Se incorporan las librerías sys/mman para el manejo del I/O del Zynq, el _time_ para medir timing de la ejecución y la definición de la variable de mapeo, que es requerida.
 
-9. Sustituimos toda la función _int main()_ por las siguientes funciones:
+4. Sustituimos toda la función _int main()_ por las siguientes funciones:
 
 ```C
 #define ARRAY_SIZE 10			//tamaño de los arreglos.
@@ -417,18 +424,18 @@ int main(int argc, char **argv)       //ADDERión principal
 }
 ```
 
-10. Comprobar si la app está habilitada:
+5. Comprobar si la app está habilitada:
 
 ```bash
 petalinux-config -c rootfs
-````
+```
 
 Una vez que se abra el menu en la terminal, deberá seleccionar la opción ***apps*** y verificar que la app se encuentra seleccionada. El resultado debe verse similar a la siguiente imagen:
 ![Ventana emergente que comprueba que la app efectivamente fue cargada](https://github.com/cadriansalazarg/InterfacesZynq/raw/master/wikiimages/verificar_app_cargada.png)
 
-11. Compilar la aplicación, siguiendo los siguientes pasos:
+6. Compilar la aplicación, siguiendo los siguientes pasos:
 
-11.1. Editar el archivo Makefile de la aplicación, disponible en _project-spec/meta-user/recipes-apps/test-adder/files/Makefile_ y colocar el siguiente contenido:
+6.1. Editar el archivo Makefile de la aplicación, disponible en _project-spec/meta-user/recipes-apps/test-adder/files/Makefile_ y colocar el siguiente contenido:
 
 ```bash
 APP = test-adder
@@ -446,31 +453,38 @@ $(APP): $(APP_OBJS)
 clean:
 ```
 
-11.2. Ejecutar:
+6.2. Ejecutar:
 
 ```bash
 petalinux-build -x package
 ```
 
-### Finalización y prueba del proyecto
-
-12. Compilar el proyecto con:
+7. Compilar el proyecto con:
 
 ```bash
 petalinux-package --boot --format BIN --fsbl images/linux/zynq_fsbl.elf --fpga images/linux/system.bit --u-boot --force
 ```
+
 **Nota**: Dependiendo del nombre del diseño, el nombre del archivo _design_1_wrapper.bit_ puede cambiar. Para ello, asegúrese revisando con _ls_ el nombre del archivo en _images/linux/_
 
-13. Utilizar el siguiente comando para navegar a la carpeta ```cd images/linux```.
 
-14. Comprimir los archivos de la imagen del sistema operativo con el siguiente comando:
+# Finalización y prueba del proyecto
+
+
+1. Utilizar el siguiente comando para navegar a la carpeta ```cd images/linux```.
+
+2. Comprimir los archivos de la imagen del sistema operativo con el siguiente comando:
+
 ```bash
 tar -cvf files.tar image.ub BOOT.BIN system.dtb System.map.linux u-boot.bin u-boot.elf vmlinux zImage rootfs.cpio 
 ```
-15. Para copiar el archivo comprimido en su equipo, utilice el siguiente comando: 
+
+3. Para copiar el archivo comprimido en su equipo, utilice el siguiente comando: 
+
 ```bash
 scp files.tar usuario_de_su_equipo@ip_de_su_equipo:/directorio_destino/files.tar 
 ```
+
 **Nota:** Si desconoce su ip, puede utilizar el comando ```ifconfig```, y su IP estará ubicada en el sector resaltado en la siguiente imagen: 
 
 ![Ifconfig](https://github.com/cadriansalazarg/Multi-FPGANeural/raw/master/wikiimages/ifconfig.png)
@@ -479,62 +493,66 @@ Figura 6: Dirección IP local
 
 En caso de que el servidor envíe un error, rechazando su conexión, una posible solución es la instalación del paquete **ssh**, con el comando ```sudo apt-get install ssh```. Al realizarse la transferencia del archivo, se solicita la contraseña de su computadora, o en su defecto, la del usuario que está recibiendo la transferencia. A partir del siguiente paso, los comandos utilizados se ejecutan **en su computadora**, por lo que se debe abrir una nueva ventana de la terminal.
 
-16. Debe navegar a la carpeta donde se realizó la transferencia del archivo en su computador, con el comando ```cd /directorio_destino```, y descomprimir los archivos con el comando:
+4. Debe navegar a la carpeta donde se realizó la transferencia del archivo en su computador, con el comando ```cd /directorio_destino```, y descomprimir los archivos con el comando:
+
 ```bash
 tar -xvf files.tar
 ```
-17. Realice la copia de los archivos generados después de descomprimir, a excepción del archivo **files.tar**, a la tarjeta SD, contenedora de los archivos del sistema operativo. La copia de los archivos se debe realizar en la partición ***BOOT***
+
+5. Realice la copia de los archivos generados después de descomprimir, a excepción del archivo **files.tar**, a la tarjeta SD, contenedora de los archivos del sistema operativo. La copia de los archivos se debe realizar en la partición ***BOOT***
 
 **Nota:** Al realizar una conexión o desconexión de la tarjeta SD en la placa *ZedBoard*, se debe ejecutar con la **tarjeta *Zedboard* apagada**, para evitar daños o datos corruptos.
 
-18. Instalar el paquete minicom, con el comando ```sudo apt-get install minicom```.
+6. Instalar el paquete minicom, con el comando ```sudo apt-get install minicom```.
 
-19.Conectar la tarjeta SD después de la transferencia a la *ZedBoard*, encender la tarjeta, y conectarla en el puerto USB de su computador, utilizando el puerto **UART** de la tarjeta.
+7.Conectar la tarjeta SD después de la transferencia a la *ZedBoard*, encender la tarjeta, y conectarla en el puerto USB de su computador, utilizando el puerto **UART** de la tarjeta.
 
-20. Revisar los resultados de las recientes conexiones a su computadora, utilizando el comando ```dmesg```, y verificar el puerto serial asignado a la tarjeta, obteniendo resultados similares a la siguiente imagen:
+8. Revisar los resultados de las recientes conexiones a su computadora, utilizando el comando ```dmesg```, y verificar el puerto serial asignado a la tarjeta, obteniendo resultados similares a la siguiente imagen:
 
 ![Puerto](https://github.com/cadriansalazarg/Multi-FPGANeural/raw/master/wikiimages/Puerto.png)
 
 Figura 7: Puerto serial asignado a *ZedBoard*
 
-21. Utilizar el comando ```sudo minicom -s```.
+9. Utilizar el comando ```sudo minicom -s```.
 
-22. Ingresar en el menú del *minicom*, a la pestaña **Serial port setup**, y modificar el puerto, utilizando la letra *A* en el menú. Se debe modificar el puerto de conexión, utilizando la ruta ```/dev/puerto_de_tarjeta```. A continuación, se muestra una imagen del menú inicial de *minicom*
+10. Ingresar en el menú del *minicom*, a la pestaña **Serial port setup**, y modificar el puerto, utilizando la letra *A* en el menú. Se debe modificar el puerto de conexión, utilizando la ruta ```/dev/puerto_de_tarjeta```. A continuación, se muestra una imagen del menú inicial de *minicom*
 
 ![minicom]( https://github.com/cadriansalazarg/Multi-FPGANeural/raw/master/wikiimages/menu_minicom.png)
 
 Figura 8: Menú inicial de minicom
 
-23. Presionar **Enter** para volver al menú principal, y seleccionar la opción en el menú **Exit**. 
+11. Presionar **Enter** para volver al menú principal, y seleccionar la opción en el menú **Exit**. 
 
-24. A continuación, se presenta un mensaje, y al presionar **Enter** aparece un usuario llamado *Zynq*. Bajo el usuario, se ejecuta el comando ```boot```, y se utilizan las siguientes credenciales de inicio de sesión: 
+12. A continuación, se presenta un mensaje, y al presionar **Enter** aparece un usuario llamado *Zynq*. Bajo el usuario, se ejecuta el comando ```boot```, y se utilizan las siguientes credenciales de inicio de sesión: 
 
   **Usuario**: root
   **Contraseña**: root
 
-25. Ejecutamos el módulo para el _uio_ y enlistamos los módulos levantados:
+13. Ejecutamos el módulo para el _uio_ y enlistamos los módulos levantados:
 
-````
+```bash
 modprobe uio_pdrv_genirq
 lsmod
-````
+```
 
-26. Verificamos que el módulo haya sido ejecutado con:
+14. Verificamos que el módulo haya sido ejecutado con:
 
-````
+```bash
 ls /sys/class/uio
-````
+```
+
 El resultado debe ser ```uio0```
 
-27. Correr la aplicación:
+15. Correr la aplicación:
 
-````bash
+```bash
 test-adder
-````
+```
+
 El resultado debe ser como el siguiente:
 -------->>>>>>> IMAGEN
 ![]()
 
 Figura 9 - Resultado de la ejecución en PetaLinux
 
-28. Una vez probada la aplicación, se puede usar el comando ```rmmod uio_pdrv_genirq``` para eliminar el módulo _uio0_. Para comprobar que el módulo ya no está, simplemente se puede correr la aplicación nuevamente desplegando esta un mensaje de error o correr ```ls /sys/class/uio```.
+16. Una vez probada la aplicación, se puede usar el comando ```rmmod uio_pdrv_genirq``` para eliminar el módulo _uio0_. Para comprobar que el módulo ya no está, simplemente se puede correr la aplicación nuevamente desplegando esta un mensaje de error o correr ```ls /sys/class/uio```.
