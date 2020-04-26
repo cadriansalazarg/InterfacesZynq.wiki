@@ -587,8 +587,9 @@ lsmod
 
 ````
 ls /sys/class/uio
+ls /sys/class/udmabuf
 ````
-El resultado debe ser ```uio0```
+El resultado debe ser ```uio0``` y ```udmabuf0``` respectivamente.
 
 27. Correr la aplicación:
 
@@ -596,7 +597,9 @@ El resultado debe ser ```uio0```
 test-loopback
 ```
 El resultado debe ser como el siguiente:
-![Resultado de la ejecución del DMA usando polling](https://github.com/cadriansalazarg/Multi-FPGANeural/raw/master/wikiimages/DMA_polling_result.png)
+
+
+![Resultado de la ejecución del DMA usando polling](https://github.com/cadriansalazarg/InterfacesZynq/blob/master/wikiimages/DMA_polling_result.png)
 
 Figura 9 - Captura de pantalla con el resultado obtenido en la terminal usando polling.
 
