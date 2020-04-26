@@ -433,7 +433,10 @@ petalinux-config -c rootfs
 ```
 
 Una vez que se abra el menu en la terminal, deberá seleccionar la opción ***apps*** y verificar que la app se encuentra seleccionada. El resultado debe verse similar a la siguiente imagen:
+
 ![Ventana emergente que comprueba que la app efectivamente fue cargada](https://github.com/cadriansalazarg/InterfacesZynq/raw/master/wikiimages/verificar_app_cargada.png)
+
+Figura 4 - Ventana emergente que muestra como se carga la aplicación.
 
 6. Compilar la aplicación, siguiendo los siguientes pasos:
 
@@ -491,7 +494,7 @@ scp files.tar usuario_de_su_equipo@ip_de_su_equipo:/directorio_destino/files.tar
 
 ![Ifconfig](https://github.com/cadriansalazarg/Multi-FPGANeural/raw/master/wikiimages/ifconfig.png)
 
-Figura 4 - Dirección IP local
+Figura 5 - Dirección IP local
 
 En caso de que el servidor envíe un error, rechazando su conexión, una posible solución es la instalación del paquete **ssh**, con el comando ```sudo apt-get install ssh```. Al realizarse la transferencia del archivo, se solicita la contraseña de su computadora, o en su defecto, la del usuario que está recibiendo la transferencia. A partir del siguiente paso, los comandos utilizados se ejecutan **en su computadora**, por lo que se debe abrir una nueva ventana de la terminal.
 
@@ -515,7 +518,7 @@ tar -xvf files.tar
 
 ![Puerto](https://github.com/cadriansalazarg/Multi-FPGANeural/raw/master/wikiimages/Puerto.png)
 
-Figura 5: Puerto serial asignado a *ZedBoard*
+Figura 6: Puerto serial asignado a *ZedBoard*
 
 9. Utilizar el comando ```sudo minicom -s```.
 
@@ -523,7 +526,7 @@ Figura 5: Puerto serial asignado a *ZedBoard*
 
 ![minicom]( https://github.com/cadriansalazarg/Multi-FPGANeural/raw/master/wikiimages/menu_minicom.png)
 
-Figura 6: Menú inicial de minicom
+Figura 7: Menú inicial de minicom
 
 11. Presionar **Enter** para volver al menú principal, y seleccionar la opción en el menú **Exit**. 
 
@@ -557,6 +560,6 @@ El resultado debe ser como el siguiente:
 -------->>>>>>> IMAGEN
 ![]()
 
-Figura 7 - Resultado de la ejecución en PetaLinux
+Figura 8 - Resultado de la ejecución en PetaLinux
 
 16. Una vez probada la aplicación, se puede usar el comando ```rmmod uio_pdrv_genirq``` para eliminar el módulo _uio0_. Para comprobar que el módulo ya no está, simplemente se puede correr la aplicación nuevamente desplegando esta un mensaje de error o correr ```ls /sys/class/uio```.
