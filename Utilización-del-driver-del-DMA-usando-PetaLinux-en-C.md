@@ -1,6 +1,8 @@
-## Descripción
+# Descripción
 
-Este tutorial describe como utilizar el AXI DMA manejado desde PetaLinux. Para ello se utiliza el driver del DMA elaborado [aquí](https://github.com/ikwzm/udmabuf). Así, primero se muestra todos los pasos para integrar dicho driver dentro de PetaLinux y después se crea una aplicación en C, la cual utiliza este driver, para comunicarse con el AXI DMA. 
+Este tutorial describe como utilizar el AXI DMA manejado desde PetaLinux. Para ello se utiliza el driver del DMA elaborado [aquí](https://github.com/ikwzm/udmabuf). 
+
+Este tutorial se compone de dos partes principales: primero se muestra todos los pasos para integrar dicho driver dentro de PetaLinux y después se crea una aplicación en C, la cual utiliza este driver, para comunicarse con el AXI DMA. 
 
 En cuanto al hardware, se utilizó como plantilla el proyecto de Vivado que se muestra en el [enlace](https://github.com/cadriansalazarg/InterfacesZynq/tree/master/Loop_Back_FIFO_DMA). De esta forma, utilizando el AXI DMA y un FIFO, se construyó un LoopBack como el que se muestra en la figura.
 
@@ -8,26 +10,24 @@ En cuanto al hardware, se utilizó como plantilla el proyecto de Vivado que se m
 
 Figura 1 - Diagrama de bloques del sistema implementado aquí.
 
-En cuanto a la aplicación en elaborada en C, se contruyó una aplicación en la cual se realiza el envio de 512 elementos de 32 bits, particionados en dos transferencias. Primero se envían 256 elementos de 32 bits, luego se reciben estos 256 elementos y se realiza una nueva transferencia de otros 256 elementos de 32 bits casa uno, y se reciben estos nuevamente. Finalmente para validar el funcionamiento, se imprimen en la consola estos 512 elementos, tanto, los enviados como los recibidos. Además, se realiza una medición del tiempo de toda la transacción total, y así conocer, el tiempo de duración de la transferencia.
+En cuanto a la aplicación en elaborada en C, se contruyó una aplicación en la cual se realiza el envio de 512 elementos de 32 bits, particionados en dos transferencias. Primero se envían 256 elementos de 32 bits, luego se reciben estos 256 elementos y se realiza una nueva transferencia de otros 256 elementos de 32 bits cada uno, y se reciben estos nuevamente. Finalmente para validar el funcionamiento, se imprimen en la consola estos 512 elementos, tanto, los enviados como los recibidos. Además, se realiza una medición del tiempo de toda la transacción total, y así conocer, el tiempo de duración de la transferencia.
 
 ## Requisitos previos:
 
-1. Ya se relizó el primer tutorial de Petalinux de esta Wiki localizado [aquí](https://github.com/cadriansalazarg/InterfacesZynq/wiki/Pasos-para-construir-una-imagen-de-tama%C3%B1o-m%C3%ADnimo)
+1. Ya se realizó el primer tutorial de Petalinux de esta Wiki localizado [aquí](https://github.com/cadriansalazarg/InterfacesZynq/wiki/Pasos-para-construir-una-imagen-de-tama%C3%B1o-m%C3%ADnimo)
 
 2. Ya se realizó el segundo tutorial de Petalinux de esta Wiki localizado [aquí](https://github.com/cadriansalazarg/InterfacesZynq/wiki/Creaci%C3%B3n-de-aplicaci%C3%B3n-en-C,-y-ejecuci%C3%B3n-en-sistema-m%C3%ADnimo)
 
 2. La persona se encuentra conectada al servidor de la Escuela de Ingeniería Electrónica.
 
-3. Se realizó *en el servidor* la creación del proyecto en Vivado y se generó su respectivo bitstream. Además se esportó el hardware incluyendo el bitstream. Los pasos a seguir de forma detallada se muestran  [aquí](https://github.com/cadriansalazarg/InterfacesZynq/tree/master/Loop_Back_FIFO_DMA)
+3. Se realizó *en el servidor* la creación del proyecto en Vivado y se generó su respectivo bitstream. Además se exportó el hardware incluyendo el bitstream. Los pasos a seguir de forma detallada se muestran  [aquí](https://github.com/cadriansalazarg/InterfacesZynq/tree/master/Loop_Back_FIFO_DMA)
 
 4. Ya se setearon las variables de ambiente de PetaLinux.
 
 5. Se encuentra dentro de la carpeta /home/usuario/PetaLinux_Folder
 
-## Creando el proyecto de PetaLinux e integrando la implementación del Hardware
 
-
-### Creando el proyecto:
+# Creando el proyecto de Petalinux:
 
 
 En buena teoría, con el hardware exportado podríamos correrlo en _Baremetal_ en la ZedBoard usando el Xilinx SDK, tal y como se realiza en la guía presente dentro de la siguiente [carpeta](https://github.com/cadriansalazarg/InterfacesZynq/tree/master/Loop_Back_FIFO_DMA). Sin embargo, es hora de entrar a las grandes ligas y usarlo en PetaLinux. 
@@ -45,7 +45,7 @@ cd Petalinux_ZedBoard
 ```
 
 
-### Configurando el dispositivo:
+# Configurando el dispositivo:
 
 
 1. Para iniciar con el proceso de incorporación del hardware producido en el apartado anterior, debemos vincularlo mediante el siguiente comando:
@@ -211,7 +211,7 @@ Con todos estos cambios, el código dentro del archivo _system-user.dtsi_ debe q
 ```
 
 
-### Configurando el driver del DMA:
+# Configurando el driver del DMA:
 
 
 1. En la raíz del proyecto vamos a crear un driver para eso utilizamos el siguiente comando:
@@ -286,7 +286,7 @@ petalinux-build -c device-tree
 Si el mensaje al final de la ejecución es _successfully built device-tree_, la edición fue correcta.
 
 
-### Creando y configurando la app:
+# Creando y configurando la app:
 
 
 1. Se procede a crear la app, con el nombre _test-loopback_:
@@ -573,7 +573,7 @@ petalinux-package --boot --format BIN --fsbl images/linux/zynq_fsbl.elf --fpga i
 **Nota**: Dependiendo del nombre del diseño, el nombre del archivo _design_1_wrapper.bit_ puede cambiar. Para ello, asegúrese revisando con _ls_ el nombre del archivo en _images/linux/_
 
 
-### Finalización y prueba del proyecto
+# Finalización y prueba del proyecto
 
 
 1. Utilizar el siguiente comando para navegar a la carpeta ```cd images/linux```.
