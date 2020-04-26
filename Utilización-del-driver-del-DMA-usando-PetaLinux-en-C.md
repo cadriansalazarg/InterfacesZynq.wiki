@@ -24,7 +24,9 @@ En cuanto a la aplicación en elaborada en C, se contruyó una aplicación en la
 
 ## Creando el proyecto de PetaLinux e integrando la implementación del Hardware
 
+
 ### Creando el proyecto:
+
 
 En buena teoría, con el hardware exportado podríamos correrlo en _Baremetal_ en la ZedBoard usando el Xilinx SDK, tal y como se realiza en la guía presente dentro de la siguiente [carpeta](https://github.com/cadriansalazarg/InterfacesZynq/tree/master/Loop_Back_FIFO_DMA). Sin embargo, es hora de entrar a las grandes ligas y usarlo en PetaLinux. 
 
@@ -35,11 +37,14 @@ petalinux-create -t project -s /home/csalazar/PetaLinux_bsp/avnet-digilent-zedbo
 ````
 
 2. Ingrese a la carpeta del nuevo proyecto creado.
+
 ```
 cd Petalinux_ZedBoard
 ```
 
+
 ### Configurando el dispositivo:
+
 
 1. Para iniciar con el proceso de incorporación del hardware producido en el apartado anterior, debemos vincularlo mediante el siguiente comando:
 
@@ -67,6 +72,7 @@ Una vez allí adentro vamos a realizar los siguientes pasos:
 ````
 console=ttyPS0,115200 earlyprintk uio_pdrv_genirq.of_id=generic-uio
 ````
+
 Lo resultante deberá quedar como la siguiente imagen:
 
 ![Ventana de configuración deseada](https://github.com/cadriansalazarg/InterfacesZynq/raw/master/wikiimages/Bootargs_TUT1LL.png)
@@ -80,11 +86,13 @@ Después de eso, seleccionar _Save_ y luego salir usando _Exit_.
 ````
 petalinux-config -c device-tree
 ````
+
 Este comando crea nuevos archivos de configuración, que necesitamos tener en consideración para los siguientes pasos. Estos archivos son creados en la ruta relativa al root del proyecto:
 
 ````
 components/plnx_workspace/device-tree/device-tree/
 ````
+
 De los archivos internos, nos interesa el archivo nombrado como ***pl.dtsi***.
 
 3. Copiamos el contenido del archivo del ***pl.dtsi*** con su editor de preferencia y, luego, lo copiamos ***al final del archivo*** _project-spec/meta-user/recipes-bsp/device-tree/files/system-user.dtsi_. Además, realizamos los siguientes cambios:
@@ -107,12 +115,15 @@ De los archivos internos, nos interesa el archivo nombrado como ***pl.dtsi***.
 3.8. Reparar el identado del código ya que cambió con la eliminación del primer paréntesis.
 
 3.9. Agregamos el driver del dma y reservamos la memoria que utilizaremos para las transferencias de memoria del DMA. Modifique la línea que se ve de la siguiente forma:
+
 ```
 /include/ "system-conf.dtsi"
 / {
 };
 ```
+
 por la siguiente línea:
+
 ```
 /include/ "system-conf.dtsi"
 / {
@@ -135,9 +146,11 @@ por la siguiente línea:
 	};
 };
 ```
+
 Con respecto a la memoria reservada que estamos colocando aquí, de nuevo, esta será con el objetivo de que el S.O nos reserve este espacio, para que nosotros lo podamos usar libremente para colocar tanto los datos que vamos a transferir vía DMA, como para recibirlos y de esta forma nos aseguramos que el O.S no accederá a esta región de memoria. El argumento ```reg = <0x18000000 0x00800000>;``` especifica, la dirección base que vamos a reservar y el tamaño. Asímismo, para el driver del DMA, es de importancia el tamaño de este, el cual se especifica en su argumento size.
   
 Con todos estos cambios, el código dentro del archivo _system-user.dtsi_ debe quedar similar al siguiente:
+
 ```bash
 /include/ "system-conf.dtsi"
 / {
@@ -195,24 +208,33 @@ Con todos estos cambios, el código dentro del archivo _system-user.dtsi_ debe q
 };
 ```
 
+
 ### Configurando el driver del DMA:
 
+
 1. En la raíz del proyecto vamos a crear un driver para eso utilizamos el siguiente comando:
+
 ```bash
 petalinux-create -t modules -n udmabuf --enable
 ```
+
 Este comando creará una plantilla de módulo en el cual agregaremos el driver del dma.
 
 2. Ingrese al directorio donde se encuentra el template del módulo creado, mediante el comando
+
 ```bash
 cd project-spec/meta-user/recipes-modules/udmabuf/files 
 ```
-3. Abra el archivo udmabuf.c con su editor de texto preferido y reemplace su contenido con el contenido del archivo udmabuf.c que se encuentra dentro del repositorio del autor localizado [aquí](https://github.com/ikwzm/udmabuf). Un respaldo del archivo udmabud.c utilizado en este tutorial se encuentra dentro de la carpeta del driver localizada [aquí](https://github.com/cadriansalazarg/InterfacesZynq/tree/master/Loop_Back_FIFO_DMA/PetaLinux). ***Nota:*** Asegurese de sólo copiar el archivo fuente del repositorio, pero no copie el Makefile, ya que el Makefile que este contiene, no está adaptado a PetaLinux y generará que no compile el kernel.
+
+3. Abra el archivo udmabuf.c con su editor de texto preferido y reemplace su contenido con el contenido del archivo udmabuf.c que se encuentra dentro del repositorio del autor localizado [aquí](https://github.com/ikwzm/udmabuf). Un respaldo del archivo udmabud.c utilizado en este tutorial se encuentra dentro de la carpeta del driver localizada [aquí](https://github.com/cadriansalazarg/InterfacesZynq/tree/master/Loop_Back_FIFO_DMA/PetaLinux). ***Nota:*** 
+Asegurese de sólo copiar el archivo fuente del repositorio, pero no copie el Makefile, ya que el Makefile que este contiene, no está adaptado a PetaLinux y generará que no compile el kernel.
 
 4. Regrese al directorio raíz del proyecto, antes de compilar el módulo del driver, asegurese de que este incluido mediante el comando:
+
 ```bash
 petalinux-config -c rootfs
 ```
+
 Esto abrirá la ventana que se muestra en la siguiente imagen. 
 
 ![Ventana para configurar el kernel de PetaLinux 2018.3](https://github.com/cadriansalazarg/InterfacesZynq/raw/master/wikiimages/petalinux-config-kernel12.png)
@@ -223,20 +245,25 @@ En esta seleccione la opción ***modules*** y asegúrese de que el módulo este 
 Figura 8 - Ventana con el módulo del driver udmabuf agregado.
 
 *Tip:* Si lo desea puede igualmente modificar la configuración del kernel mediante el comando
+
 ```bash
 petalinux-config -c kernel
 ```
+
 5. Construya el kernel nuevamente y ejecutelo mediante el comando:
+
 ```bash
 petalinux-build -c kernel
 ```
 
 6. Compile el módulo del driver mediante el comando:
+
 ```bash
 petalinux-build -c udmabuf
 ```
 
 7. Luego es necesario recompilar el root file system con los nuevos cambios mediante el comando:
+
 ```bash
 petalinux-build -c rootfs
 ```
@@ -248,21 +275,26 @@ petalinux-build -c device-tree
 
 Si el mensaje al final de la ejecución es _successfully built device-tree_, la edición fue correcta.
 
+
 ### Creando y configurando la app:
+
 
 1. Se procede a crear la app, con el nombre _test-loopback_:
 
 ```bash
 petalinux-create -t apps -n test-loopback --enable
 ```
+
 El argumento --enable permite que se habilite de una vez en el rootfs.
 
 2. Dirijase al directorio del proyecto  donde se creó la aplicación con el comando:
+
 ```bash
 cd poject-spec/meta-user/recipes-apps/test-loopback/files/
 ````
 
 3. Abra el archivo nombrado como _test-loopback.c_ y reemplace su contenido por el siguiente código en C:
+
 ```C
 #include <stdio.h>
 #include <stdlib.h>
@@ -498,12 +530,15 @@ void AXIDMA_wait_mm2s_polling(volatile DMA_REG_MAP_t *ptr_dma){
 ```
 
 4. Dado que el Makefile no contiene la instrucción clean, si se necesita correr nuevamente el proyecto, la construcción fallará, por lo que se debe abrir el Makefile con su editor de texto preferido y agregar al final la siguiente línea:  
+
 ```bash
 clean: 
 ```
+
 Esto definirá una regla para el clean, y en caso de que se necesite correr nuevamente la aplicación, esta no fallará.
 
 5. Comprobar si la app está habilitada:
+
 ```bash
 petalinux-config -c rootfs
 ````
@@ -512,6 +547,7 @@ Una vez que se abra el menu en la terminal, deberá seleccionar la opción ***ap
 ![Ventana emergente que comprueba que la app efectivamente fue cargada](https://github.com/cadriansalazarg/InterfacesZynq/raw/master/wikiimages/verificar_app_cargada.png)
 
 6. Finalmente se debe compilar la aplicaci'ón y construir el proyecto mediante el siguiente comando.
+
 ```bash
 petalinux-build -x package
 ```
@@ -521,20 +557,27 @@ petalinux-build -x package
 ```bash
 petalinux-package --boot --format BIN --fsbl images/linux/zynq_fsbl.elf --fpga images/linux/system.bit --u-boot --force
 ```
+
 **Nota**: Dependiendo del nombre del diseño, el nombre del archivo _design_1_wrapper.bit_ puede cambiar. Para ello, asegúrese revisando con _ls_ el nombre del archivo en _images/linux/_
 
+
 ### Finalización y prueba del proyecto
+
 
 1. Utilizar el siguiente comando para navegar a la carpeta ```cd images/linux```.
 
 2. Comprimir los archivos de la imagen del sistema operativo con el siguiente comando:
+
 ```bash
 tar -cvf files.tar image.ub BOOT.BIN system.dtb System.map.linux u-boot.bin u-boot.elf vmlinux zImage rootfs.cpio 
 ```
+
 3. Para copiar el archivo comprimido en su equipo, utilice el siguiente comando: 
+
 ```bash
 scp files.tar usuario_de_su_equipo@ip_de_su_equipo:/directorio_destino/files.tar 
 ```
+
 **Nota:** Si desconoce su ip, puede utilizar el comando ```ifconfig```, y su IP estará ubicada en el sector resaltado en la siguiente imagen: 
 
 ![Ifconfig](https://github.com/cadriansalazarg/Multi-FPGANeural/raw/master/wikiimages/ifconfig.png)
@@ -544,9 +587,11 @@ Figura 6: Dirección IP local
 En caso de que el servidor envíe un error, rechazando su conexión, una posible solución es la instalación del paquete **ssh**, con el comando ```sudo apt-get install ssh```. Al realizarse la transferencia del archivo, se solicita la contraseña de su computadora, o en su defecto, la del usuario que está recibiendo la transferencia. A partir del siguiente paso, los comandos utilizados se ejecutan **en su computadora**, por lo que se debe abrir una nueva ventana de la terminal.
 
 6. Debe navegar a la carpeta donde se realizó la transferencia del archivo en su computador, con el comando ```cd /directorio_destino```, y descomprimir los archivos con el comando:
+
 ```bash
 tar -xvf files.tar
 ```
+
 7. Realice la copia de los archivos generados después de descomprimir, a excepción del archivo **files.tar**, a la tarjeta SD, contenedora de los archivos del sistema operativo. La copia de los archivos se debe realizar en la partición ***BOOT***
 
 **Nota:** Al realizar una conexión o desconexión de la tarjeta SD en la placa *ZedBoard*, se debe ejecutar con la **tarjeta *Zedboard* apagada**, para evitar daños o datos corruptos.
@@ -596,8 +641,8 @@ El resultado debe ser ```uio0``` y ```udmabuf0``` respectivamente.
 ```bash
 test-loopback
 ```
-El resultado debe ser como el siguiente:
 
+El resultado debe ser como el siguiente:
 
 ![Resultado de la ejecución del DMA usando polling](https://github.com/cadriansalazarg/InterfacesZynq/blob/master/wikiimages/DMA_polling_result.png)
 
