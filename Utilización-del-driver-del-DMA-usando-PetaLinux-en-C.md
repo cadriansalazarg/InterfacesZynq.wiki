@@ -228,7 +228,7 @@ Este comando creará una plantilla de módulo en el cual agregaremos el driver d
 cd project-spec/meta-user/recipes-modules/udmabuf/files 
 ```
 
-3. Abra el archivo udmabuf.c con su editor de texto preferido y reemplace su contenido con el contenido del archivo udmabuf.c que se encuentra dentro del repositorio del autor localizado [aquí](https://github.com/ikwzm/udmabuf). Un respaldo del archivo udmabud.c utilizado en este tutorial se encuentra dentro de la carpeta del driver localizada [aquí](https://github.com/cadriansalazarg/InterfacesZynq/tree/master/Loop_Back_FIFO_DMA/PetaLinux). ***Nota:*** 
+3. Abra el archivo udmabuf.c con su editor de texto preferido y reemplace su contenido con el contenido del archivo udmabuf.c que se encuentra dentro del repositorio del autor localizado [aquí](https://github.com/ikwzm/udmabuf). Un respaldo del archivo udmabud.c utilizado en este tutorial se encuentra dentro de la carpeta del driver localizada [aquí](https://github.com/cadriansalazarg/InterfacesZynq/tree/master/Loop_Back_FIFO_DMA/PetaLinux/dma_driver). ***Nota:*** 
 Asegurese de sólo copiar el archivo fuente del repositorio, pero no copie el Makefile, ya que el Makefile que este contiene, no está adaptado a PetaLinux y generará que no compile el kernel.
 
 4. Regrese al directorio raíz del proyecto, antes de compilar el módulo del driver, asegurese de que este incluido mediante el comando:
@@ -239,12 +239,14 @@ petalinux-config -c rootfs
 
 Esto abrirá la ventana que se muestra en la siguiente imagen. 
 
-![Ventana para configurar el kernel de PetaLinux 2018.3](https://github.com/cadriansalazarg/InterfacesZynq/raw/master/wikiimages/petalinux-config-kernel12.png)
-Figura 4 - Ventana para modificar el kernel de Petalinux.
+![Ventana para configurar el kernel de PetaLinux 2018.3](https://github.com/cadriansalazarg/InterfacesZynq/raw/master/wikiimages/petalinux-config-rootfs12.png)
+
+Figura 4 - Ventana para modificar el root file system de Petalinux 2018.3.
  
-En esta seleccione la opción ***modules*** y asegúrese de que el módulo este agregado.
+En esta, seleccione la opción ***modules*** y asegúrese de que el módulo este agregado.
 
 ![Módulo udmabuf incorporado en la configiración del rootfs en PetaLinux 2018.3](https://github.com/cadriansalazarg/InterfacesZynq/raw/master/wikiimages/petalinux-config-rootfs13.png)
+
 Figura 5 - Ventana con el módulo del driver udmabuf agregado.
 
 *Tip:* Si lo desea puede igualmente modificar la configuración del kernel mediante el comando
@@ -252,6 +254,11 @@ Figura 5 - Ventana con el módulo del driver udmabuf agregado.
 ```bash
 petalinux-config -c kernel
 ```
+
+Esto abrirá la ventana que se muestra en la siguiente imagen. 
+
+![Ventana para configurar el kernel de PetaLinux 2018.3](https://github.com/cadriansalazarg/InterfacesZynq/raw/master/wikiimages/petalinux-config-kernel12.png)
+Figura 5 - Ventana para modificar el kernel de Petalinux.
 
 5. Construya el kernel nuevamente y ejecutelo mediante el comando:
 
@@ -296,7 +303,7 @@ El argumento --enable permite que se habilite de una vez en el rootfs.
 cd poject-spec/meta-user/recipes-apps/test-loopback/files/
 ````
 
-3. Abra el archivo nombrado como _test-loopback.c_ y reemplace su contenido por el siguiente código en C:
+3. Abra el archivo nombrado como _test-loopback.c_ y reemplace su contenido por el siguiente código en C. También podrá encontrar una versión del código utilizado en este trabajo en el siguiente [enlace](https://github.com/cadriansalazarg/InterfacesZynq/tree/master/Loop_Back_FIFO_DMA/PetaLinux/app).
 
 ```C
 #include <stdio.h>
@@ -549,7 +556,7 @@ petalinux-config -c rootfs
 Una vez que se abra el menu en la terminal, deberá seleccionar la opción ***apps*** y verificar que la app se encuentra seleccionada. El resultado debe verse similar a la siguiente imagen:
 ![Ventana emergente que comprueba que la app efectivamente fue cargada](https://github.com/cadriansalazarg/InterfacesZynq/raw/master/wikiimages/verificar_app_cargada.png)
 
-Figura 6 - Dirección IP local
+Figura 7 - Dirección IP local
 
 6. Finalmente se debe compilar la aplicación y construir el proyecto mediante el siguiente comando.
 
@@ -587,7 +594,7 @@ scp files.tar usuario_de_su_equipo@ip_de_su_equipo:/directorio_destino/files.tar
 
 ![Ifconfig](https://github.com/cadriansalazarg/Multi-FPGANeural/raw/master/wikiimages/ifconfig.png)
 
-Figura 6 - Dirección IP local.
+Figura 8 - Dirección IP local.
 
 En caso de que el servidor envíe un error, rechazando su conexión, una posible solución es la instalación del paquete **ssh**, con el comando ```sudo apt-get install ssh```. Al realizarse la transferencia del archivo, se solicita la contraseña de su computadora, o en su defecto, la del usuario que está recibiendo la transferencia. A partir del siguiente paso, los comandos utilizados se ejecutan **en su computadora**, por lo que se debe abrir una nueva ventana de la terminal.
 
@@ -609,7 +616,7 @@ tar -xvf files.tar
 
 ![Puerto](https://github.com/cadriansalazarg/Multi-FPGANeural/raw/master/wikiimages/Puerto.png)
 
-Figura 7 - Puerto serial asignado a *ZedBoard*
+Figura 9 - Puerto serial asignado a *ZedBoard*
 
 11. Utilizar el comando ```sudo minicom -s```.
 
@@ -617,7 +624,7 @@ Figura 7 - Puerto serial asignado a *ZedBoard*
 
 ![minicom]( https://github.com/cadriansalazarg/Multi-FPGANeural/raw/master/wikiimages/menu_minicom.png)
 
-Figura 8 - Menú inicial de minicom
+Figura 10 - Menú inicial de minicom
 
 13. Presionar **Enter** para volver al menú principal, y seleccionar la opción en el menú **Exit**. 
 
@@ -651,6 +658,6 @@ El resultado debe ser como el siguiente:
 
 ![Resultado de la ejecución del DMA usando polling](https://github.com/cadriansalazarg/InterfacesZynq/blob/master/wikiimages/DMA_polling_result.png)
 
-Figura 9 - Captura de pantalla con el resultado obtenido en la terminal usando polling.
+Figura 11 - Captura de pantalla con el resultado obtenido en la terminal usando polling.
 
 28. Una vez probada la aplicación, se puede usar el comando ```rmmod uio_pdrv_genirq``` para eliminar el módulo _uio0_. Para comprobar que el módulo ya no está, simplemente se puede correr la aplicación nuevamente desplegando esta un mensaje de error o correr ```ls /sys/class/uio```.
