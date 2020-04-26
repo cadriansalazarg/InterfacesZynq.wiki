@@ -10,7 +10,7 @@ En cuanto al hardware, se utilizó como plantilla el proyecto de Vivado que se m
 
 Figura 1 - Diagrama de bloques del sistema implementado aquí.
 
-En cuanto a la aplicación  elaborada en C, se contruyó una aplicación en la cual se realiza el envio de 256 elementos, luego se espera a que los datos sean recibidos nuevamente, y finalmente se reciben devuelta estos 256 elementos. Posterior a esto, se realiza la validación, mediante una comparación entre el dato recibido y el dato enviado y con esto finaliza una transferencia. El usuario puede repetir esto, la cantidad de veces que lo desee mediante el macro NUMBER_OF_TRANSFERS.
+En cuanto a la aplicación  elaborada en C, se contruyó una aplicación en la cual se realiza el envio de 256 elementos, luego se espera a que los datos sean recibidos nuevamente, y finalmente se reciben devuelta estos 256 elementos. Posterior a esto, se realiza la validación, mediante una comparación entre el dato recibido y el dato enviado y con esto finaliza una transferencia. El usuario puede repetir esto, la cantidad de veces que lo desee mediante el macro NUMBER_OF_TRANSFERS. Existen dos versiones, una que trabaja con sondeo y otra que trabaja con interrupciones, lo único que varía entre ambas es el código en C de la aplicación, pero la constucción de los dos proyectos es la misma que se describe aquí. Ambas versiones de código se muestran [aquí](https://github.com/cadriansalazarg/InterfacesZynq/tree/master/Loop_Back_FIFO_DMA/PetaLinux/app). 
 
 ## Requisitos previos:
 
@@ -303,7 +303,7 @@ El argumento --enable permite que se habilite de una vez en el rootfs.
 cd poject-spec/meta-user/recipes-apps/test-loopback/files/
 ````
 
-3. Abra el archivo nombrado como _test-loopback.c_ y reemplace su contenido por el siguiente código en C. También podrá encontrar una versión del código utilizado en este trabajo en el siguiente [enlace](https://github.com/cadriansalazarg/InterfacesZynq/tree/master/Loop_Back_FIFO_DMA/PetaLinux/app).
+3. Abra el archivo nombrado como _test-loopback.c_ y reemplace su contenido por alguna de las dos variantes de código que se encuentran disponibles en el [enlace](https://github.com/cadriansalazarg/InterfacesZynq/tree/master/Loop_Back_FIFO_DMA/PetaLinux/app). Una versión trabaja con interrupciones y la otra versión trabaja con sondeo. Por lo tanto, dependiendo de la necesidad del usuario, ambas están disponibles. Se muestra aquí el código que utiliza sondeo.
 
 ```C
 #include <stdio.h>
@@ -312,7 +312,6 @@ cd poject-spec/meta-user/recipes-apps/test-loopback/files/
 #include <sys/mman.h>
 #include <fcntl.h>
 #include <sys/time.h>
-
 
 /*  MEMORY_SIZE macro is located in  system-user.dtsi file
  * reg = <0x18000000 0x00800000>;  the second value, is the MEMORY SIZE
@@ -406,15 +405,13 @@ int main(int argc, char **argv)
     printf("Starting...!\n");
     
     fd_dma = open(uiod_dma, O_RDWR);
+    
 	if (fd_dma < 1) {
 		perror(argv[0]);
 		printf("Invalid UIO device file:%s.\n", uiod_dma);
 		return -1;
 	}
-	
-	/* mmap the UIO DMA device */
-	ptr_dma = mmap(NULL, DMA_SIZE, PROT_READ|PROT_WRITE, MAP_SHARED, fd_dma, 0);
-	
+		
     fd_RM = open(uiod_RM,O_RDWR | O_SYNC);
     
     if (fd_RM < 1) {
@@ -422,6 +419,9 @@ int main(int argc, char **argv)
 		printf("Invalid reserve memory:%s.\n", uiod_RM);
 		return -1;
 	}
+	
+	/* mmap the UIO DMA device */
+	ptr_dma = mmap(NULL, DMA_SIZE, PROT_READ|PROT_WRITE, MAP_SHARED, fd_dma, 0);
     
     /* mmap the RESERVE MEMORY device */
 	ptr_RM = mmap(NULL, MEMORY_SIZE, PROT_READ|PROT_WRITE, MAP_SHARED, fd_RM, 0);
@@ -429,11 +429,9 @@ int main(int argc, char **argv)
     AXIDMA_reset(ptr_dma);
      
     AccelIP_run_exec(ptr_RM, ptr_dma);
-     
-    printf("Transaction completed!\n");
-        
+             
     munmap((uint *)ptr_RM,MEMORY_SIZE);
-    munmap((uint *)ptr_dma,DMA_SIZE);
+	munmap((uint *)ptr_dma,DMA_SIZE);
 	
     return 0;
 }
@@ -442,7 +440,8 @@ void AccelIP_run_exec(uint *ptr_RM, volatile DMA_REG_MAP_t *ptr_dma){
 	uint *TxBufferPtr;
 	uint *RxBufferPtr;
 	uint  i, j;
-	struct timeval stop, start;
+	
+	struct timeval stop, start; // Variable for measuring time
 	unsigned long int calibration;
 	unsigned long int delta;
 	
@@ -453,7 +452,7 @@ void AccelIP_run_exec(uint *ptr_RM, volatile DMA_REG_MAP_t *ptr_dma){
 	
 	for (j=0; j < NUMBER_OF_TRANSFERS; j++){
 		
-		for (i=0;i<NUMBER_OF_ELEMENTS;i++){ //Initialization
+		for (i=0;i<NUMBER_OF_ELEMENTS;i++){ //Initialization transmitted values
 			TxBufferPtr[i] = START_VALUE + j;
 		}
 	
@@ -465,11 +464,9 @@ void AccelIP_run_exec(uint *ptr_RM, volatile DMA_REG_MAP_t *ptr_dma){
 		
 		AXIDMA_wait_s2mm_polling(ptr_dma);
 		
-		for (i=0;i<NUMBER_OF_ELEMENTS;i++){ // Print the last 
+		for (i=0;i<NUMBER_OF_ELEMENTS;i++){ 
 			if (TxBufferPtr[i] != RxBufferPtr[i]){
 				printf("Error!!!. Iteration: %d.  Element: %d. Transmitted Data: 0x%08X. Received Data: 0x%08X. \n",j, i, TxBufferPtr[i], RxBufferPtr[i]);
-				munmap((uint *)ptr_RM,MEMORY_SIZE);
-				munmap((uint *)ptr_dma,DMA_SIZE);
 				return 1;
 			}
 		}
@@ -482,7 +479,7 @@ void AccelIP_run_exec(uint *ptr_RM, volatile DMA_REG_MAP_t *ptr_dma){
 	gettimeofday(&stop, NULL);
 	calibration = (stop.tv_sec - start.tv_sec) * 1000000 + stop.tv_usec - start.tv_usec;
 	
-	printf("Transaction done successfully.\n");
+	printf("Transaction done successfully by using polling.\n");
 	printf("Transaction took %lu us.\n", delta-calibration);
 }
 
@@ -519,7 +516,8 @@ void AXIDMA_wait_mm2s_polling(volatile DMA_REG_MAP_t *ptr_dma){
 		Finish = (ptr_dma->MM2S_DMASR) >>1;
 		Finish &= 1;
 	}
-}	
+}
+	
 ```
 
 4. Dado que el Makefile no contiene la instrucción clean, si se necesita correr nuevamente el proyecto, la construcción fallará, por lo que se debe abrir el Makefile con su editor de texto preferido y agregar al final la siguiente línea:  
