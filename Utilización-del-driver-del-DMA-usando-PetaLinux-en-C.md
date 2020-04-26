@@ -596,9 +596,8 @@ El resultado debe ser ```uio0```
 test-loopback
 ```
 El resultado debe ser como el siguiente:
--------->>>>>>> IMAGEN
-![]()
+![Resultado de la ejecución del DMA usando polling](https://github.com/cadriansalazarg/Multi-FPGANeural/raw/master/wikiimages/DMA_polling_result.png)
 
-Figura 9 - Resultado de la ejecución en PetaLinux
+Figura 9 - Captura de pantalla con el resultado obtenido en la terminal usando polling.
 
 28. Una vez probada la aplicación, se puede usar el comando ```rmmod uio_pdrv_genirq``` para eliminar el módulo _uio0_. Para comprobar que el módulo ya no está, simplemente se puede correr la aplicación nuevamente desplegando esta un mensaje de error o correr ```ls /sys/class/uio```.
