@@ -10,7 +10,7 @@ En cuanto al hardware, se utilizó como plantilla el proyecto de Vivado que se m
 
 Figura 1 - Diagrama de bloques del sistema implementado aquí.
 
-En cuanto a la aplicación en elaborada en C, se contruyó una aplicación en la cual se realiza el envio de 512 elementos de 32 bits, particionados en dos transferencias. Primero se envían 256 elementos de 32 bits, luego se reciben estos 256 elementos y se realiza una nueva transferencia de otros 256 elementos de 32 bits cada uno, y se reciben estos nuevamente. Finalmente para validar el funcionamiento, se imprimen en la consola estos 512 elementos, tanto, los enviados como los recibidos. Además, se realiza una medición del tiempo de toda la transacción total, y así conocer, el tiempo de duración de la transferencia.
+En cuanto a la aplicación  elaborada en C, se contruyó una aplicación en la cual se realiza el envio de 256 elementos, luego se espera a que los datos sean recibidos nuevamente, y finalmente se reciben devuelta estos 256 elementos. Posterior a esto, se realiza la validación, mediante una comparación entre el dato recibido y el dato enviado y con esto finaliza una transferencia. El usuario puede repetir esto, la cantidad de veces que lo desee mediante el macro NUMBER_OF_TRANSFERS.
 
 ## Requisitos previos:
 
