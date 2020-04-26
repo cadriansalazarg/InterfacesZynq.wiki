@@ -197,11 +197,54 @@ Con todos estos cambios, el código dentro del archivo _system-user.dtsi_ debe q
 
 ### Configurando el driver del DMA:
 
-5. Una forma para comprobar que la edición fue correcta y para recompilar el árbol de dispositivos, instalando nuestro IP Core como un "generic uio", es con el comando:
+1. En la raíz del proyecto vamos a crear un driver para eso utilizamos el siguiente comando:
+```bash
+petalinux-create -t modules -n udmabuf --enable
+```
+Este comando creará una plantilla de módulo en el cual agregaremos el driver del dma.
 
-````
+2. Ingrese al directorio donde se encuentra el template del módulo creado, mediante el comando
+```bash
+cd project-spec/meta-user/recipes-modules/udmabuf/files 
+```
+3. Abra el archivo udmabuf.c con su editor de texto preferido y reemplace su contenido con el contenido del archivo udmabuf.c que se encuentra dentro del repositorio del autor localizado [aquí](https://github.com/ikwzm/udmabuf). Un respaldo del archivo udmabud.c utilizado en este tutorial se encuentra dentro de la carpeta del driver localizada [aquí](https://github.com/cadriansalazarg/InterfacesZynq/tree/master/Loop_Back_FIFO_DMA/PetaLinux). ***Nota:*** Asegurese de sólo copiar el archivo fuente del repositorio, pero no copie el Makefile, ya que el Makefile que este contiene, no está adaptado a PetaLinux y generará que no compile el kernel.
+
+4. Regrese al directorio raíz del proyecto, antes de compilar el módulo del driver, asegurese de que este incluido mediante el comando:
+```bash
+petalinux-config -c rootfs
+```
+Esto abrirá la ventana que se muestra en la siguiente imagen. 
+
+![Ventana para configurar el kernel de PetaLinux 2018.3](https://github.com/cadriansalazarg/InterfacesZynq/raw/master/wikiimages/petalinux-config-kernel12.png)
+Figura 7 - Ventana para modificar el kernel de Petalinux.
+ 
+En esta seleccione la opción ***modules*** y asegúrese de que el módulo este agregado.
+![Módulo udmabuf incorporado en la configiración del rootfs en PetaLinux 2018.3](https://github.com/cadriansalazarg/InterfacesZynq/raw/master/wikiimages/petalinux-config-rootfs13.png)
+Figura 8 - Ventana con el módulo del driver udmabuf agregado.
+
+*Tip:* Si lo desea puede igualmente modificar la configuración del kernel mediante el comando
+```bash
+petalinux-config -c kernel
+```
+5. Construya el kernel nuevamente y ejecutelo mediante el comando:
+```bash
+petalinux-build -c kernel
+```
+
+6. Compile el módulo del driver mediante el comando:
+```bash
+petalinux-build -c udmabuf
+```
+
+7. Luego es necesario recompilar el root file system con los nuevos cambios mediante el comando:
+```bash
+petalinux-build -c rootfs
+```
+
+8. Finalmente recompile  el árbol de dispositivos, con el comando:
+```bash
 petalinux-build -c device-tree
-````
+```
 
 Si el mensaje al final de la ejecución es _successfully built device-tree_, la edición fue correcta.
 
