@@ -503,7 +503,9 @@ tar -xvf files.tar
 
 **Nota:** Al realizar una conexión o desconexión de la tarjeta SD en la placa *ZedBoard*, se debe ejecutar con la **tarjeta *Zedboard* apagada**, para evitar daños o datos corruptos.
 
+
 6. Instalar el paquete minicom, con el comando ```sudo apt-get install minicom```.
+
 
 7.Conectar la tarjeta SD después de la transferencia a la *ZedBoard*, encender la tarjeta, y conectarla en el puerto USB de su computador, utilizando el puerto **UART** de la tarjeta.
 
