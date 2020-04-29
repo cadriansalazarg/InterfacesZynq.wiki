@@ -633,7 +633,7 @@ lsmod
 ls /sys/class/uio
 ```
 
-El resultado debe ser ```uio0```
+El resultado debe ser ```uio0``` y ```uio1```. Además para conocer cual de estos responde al IP customizado y cual pertenece al AXI Timer, se debe ingresar a alguno de los dos directorios con el comando  ```cd /sys/class/uio/uio0```, y dentro de este directorio se abre el archivo ***name*** con el comando cat ```cat name```.
 
 15. Correr la aplicación:
 
