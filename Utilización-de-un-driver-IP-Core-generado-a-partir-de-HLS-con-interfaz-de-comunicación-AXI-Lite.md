@@ -524,7 +524,7 @@ Figura 6: Puerto serial asignado a *ZedBoard*
 
 10. Ingresar en el menú del *minicom*, a la pestaña **Serial port setup**, y modificar el puerto, utilizando la letra *A* en el menú. Se debe modificar el puerto de conexión, utilizando la ruta ```/dev/puerto_de_tarjeta```. A continuación, se muestra una imagen del menú inicial de *minicom*
 
-![minicom]( https://github.com/cadriansalazarg/Multi-FPGANeural/raw/master/wikiimages/menu_minicom.png)
+![minicom](https://github.com/cadriansalazarg/Multi-FPGANeural/raw/master/wikiimages/menu_minicom.png)
 
 Figura 7: Menú inicial de minicom
 
@@ -557,8 +557,8 @@ test-adder
 ```
 
 El resultado debe ser como el siguiente:
--------->>>>>>> IMAGEN
-![]()
+
+![Salida obtenida después de ejecutar el programa](https://github.com/cadriansalazarg/InterfacesZynq/raw/master/wikiimages/AXI_Lite_Output_Screenshot.png)
 
 Figura 8 - Resultado de la ejecución en PetaLinux
 
